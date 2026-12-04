@@ -1,62 +1,72 @@
--- Microsoft SQL Server (T-SQL)
-
-CREATE TABLE users (
-    user_id        INT IDENTITY(1,1) PRIMARY KEY,
-    name           VARCHAR(100) NOT NULL,
-    email          VARCHAR(255) NOT NULL UNIQUE,
-    password_hash  VARCHAR(255) NOT NULL
+CREATE DATABASE Billevo;
+USE Billevo;
+CREATE TABLE Users (
+    user_id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(100) NOT NULL,
+    email NVARCHAR(150) NOT NULL UNIQUE,
+    password_hash NVARCHAR(255) NOT NULL,
+    is_verified BIT NOT NULL DEFAULT 0
 );
 
-CREATE TABLE otp (
-    otp_id             INT IDENTITY(1,1) PRIMARY KEY,
-    user_id            INT NOT NULL,
-    verification_code  VARCHAR(10) NOT NULL,
-    expiry_time        DATETIME2 NOT NULL,
-    used_status        BIT NOT NULL DEFAULT 0,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+CREATE TABLE OTP (
+    otp_id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT NOT NULL,
+    verification_code NVARCHAR(20) NOT NULL,
+    expiry_time DATETIME NOT NULL,
+    used_status BIT NOT NULL DEFAULT 0,
+    purpose NVARCHAR(50) NOT NULL,
+    CONSTRAINT FK_OTP_Users FOREIGN KEY (user_id)
+        REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE subscriptions (
-    subscription_id  INT IDENTITY(1,1) PRIMARY KEY,
-    user_id          INT NOT NULL,
-    name             VARCHAR(100) NOT NULL,
-    amount           DECIMAL(10,2) NOT NULL CHECK (amount >= 0),
-    billing_cycle    VARCHAR(20) NOT NULL,
-    due_date         DATE NOT NULL,
-    status           VARCHAR(20) NOT NULL DEFAULT 'Active',
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+CREATE TABLE Subscriptions (
+    subscription_id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT NOT NULL,
+    name NVARCHAR(100) NOT NULL,
+    amount DECIMAL(18, 2) NOT NULL,
+    billing_cycle NVARCHAR(30) NOT NULL,
+    due_date DATE NOT NULL,
+    status NVARCHAR(30) NOT NULL DEFAULT 'Active',
+    CONSTRAINT FK_Subscriptions_Users FOREIGN KEY (user_id)
+        REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE bills (
-    bill_id   INT IDENTITY(1,1) PRIMARY KEY,
-    user_id   INT NOT NULL,
-    amount    DECIMAL(10,2) NOT NULL CHECK (amount >= 0),
-    due_date  DATE NOT NULL,
-    status    VARCHAR(10) NOT NULL DEFAULT 'Unpaid'
-              CHECK (status IN ('Paid', 'Unpaid')),
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+CREATE TABLE Bills (
+    bill_id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT NOT NULL,
+    subscription_id INT NULL,
+    amount DECIMAL(18, 2) NOT NULL,
+    due_date DATE NOT NULL,
+    status NVARCHAR(30) NOT NULL DEFAULT 'Unpaid',
+    CONSTRAINT FK_Bills_Users FOREIGN KEY (user_id)
+        REFERENCES Users(user_id) ON DELETE NO ACTION,
+    CONSTRAINT FK_Bills_Subscriptions FOREIGN KEY (subscription_id)
+        REFERENCES Subscriptions(subscription_id) ON DELETE SET NULL
 );
 
-CREATE TABLE budget (
-    budget_id               INT IDENTITY(1,1) PRIMARY KEY,
-    user_id                 INT NOT NULL UNIQUE,  -- one budget per user
-    monthly_spending_limit  DECIMAL(10,2) NOT NULL CHECK (monthly_spending_limit >= 0),
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+CREATE TABLE Payments (
+    payment_id INT IDENTITY(1,1) PRIMARY KEY,
+    bill_id INT NOT NULL,
+    payment_date DATETIME NOT NULL DEFAULT GETDATE(),
+    amount DECIMAL(18, 2) NOT NULL,
+    CONSTRAINT FK_Payments_Bills FOREIGN KEY (bill_id)
+        REFERENCES Bills(bill_id) ON DELETE CASCADE
 );
 
-CREATE TABLE payments (
-    payment_id    INT IDENTITY(1,1) PRIMARY KEY,
-    bill_id       INT NOT NULL UNIQUE,  -- zero or one payment per bill
-    payment_date  DATE NOT NULL,
-    amount        DECIMAL(10,2) NOT NULL CHECK (amount > 0),
-    FOREIGN KEY (bill_id) REFERENCES bills(bill_id) ON DELETE CASCADE
+CREATE TABLE Budget (
+    budget_id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT NOT NULL UNIQUE,
+    monthly_spending_limit DECIMAL(18, 2) NOT NULL,
+    CONSTRAINT FK_Budget_Users FOREIGN KEY (user_id)
+        REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE reminders (
-    reminder_id    INT IDENTITY(1,1) PRIMARY KEY,
-    bill_id        INT NOT NULL,
-    reminder_date  DATE NOT NULL,
-    type           VARCHAR(20) NOT NULL
-                   CHECK (type IN ('2 days before', 'due date')),
-    FOREIGN KEY (bill_id) REFERENCES bills(bill_id) ON DELETE CASCADE
+CREATE TABLE Reminders (
+    reminder_id INT IDENTITY(1,1) PRIMARY KEY,
+    bill_id INT NOT NULL,
+    reminder_date DATETIME NOT NULL,
+    type NVARCHAR(50) NOT NULL,
+    is_sent BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Reminders_Bills FOREIGN KEY (bill_id)
+        REFERENCES Bills(bill_id) ON DELETE CASCADE
 );

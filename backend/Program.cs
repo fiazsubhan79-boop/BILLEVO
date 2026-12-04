@@ -1,19 +1,5 @@
-try
-{
-    Conn conn = new Conn();
-    await conn.CheckConnectionOnStartupAsync();
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"[DATABASE ERROR] {ex.Message}");
-}
+Conn conn = new Conn();
+await conn.CheckConnectionOnStartupAsync();
 
-try
-{
-    EmailSender emailSender = new EmailSender();
-    await emailSender.SendEmailAsync("fiazsubhan79@gmail.com", "BILLEVO Test", "SMTP connected successfully!");
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"[SMTP ERROR] {ex.Message}");
-}
+EmailSender emailSender = new EmailSender();
+await emailSender.SendEmailAsync("receiver@gmail.com", "BILLEVO Test", "SMTP connected successfully!");

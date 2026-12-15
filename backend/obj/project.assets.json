@@ -921,19 +921,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ut\\.nuget\\packages\\": {}
+    "C:\\Users\\Windows\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\ut\\Documents\\OOP\\BILLEVO\\BILLEVO\\backend\\Billevo.Backend.csproj",
+      "projectUniqueName": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\Billevo.Backend.csproj",
       "projectName": "Billevo.Backend",
-      "projectPath": "C:\\Users\\ut\\Documents\\OOP\\BILLEVO\\BILLEVO\\backend\\Billevo.Backend.csproj",
-      "packagesPath": "C:\\Users\\ut\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\ut\\Documents\\OOP\\BILLEVO\\BILLEVO\\backend\\obj\\",
+      "projectPath": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\Billevo.Backend.csproj",
+      "packagesPath": "C:\\Users\\Windows\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\ut\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Windows\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"

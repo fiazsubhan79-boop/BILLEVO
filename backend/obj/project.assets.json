@@ -921,24 +921,32 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Windows\\.nuget\\packages\\": {}
+    "C:\\Users\\Smart Computer\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\Billevo.Backend.csproj",
+      "projectUniqueName": "D:\\BilliEvo\\BILLEVO\\backend\\Billevo.Backend.csproj",
       "projectName": "Billevo.Backend",
-      "projectPath": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\Billevo.Backend.csproj",
-      "packagesPath": "C:\\Users\\Windows\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\obj\\",
+      "projectPath": "D:\\BilliEvo\\BILLEVO\\backend\\Billevo.Backend.csproj",
+      "packagesPath": "C:\\Users\\Smart Computer\\.nuget\\packages\\",
+      "outputPath": "D:\\BilliEvo\\BILLEVO\\backend\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\Windows\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Smart Computer\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {

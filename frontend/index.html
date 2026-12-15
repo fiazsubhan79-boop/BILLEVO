@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F0B21">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Billevo — Subscription &amp; Bill Management</title>
+  <meta name="description" content="Keep subscriptions, due dates, budget and reports in one place. Billevo reminds you before every due date.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%237C3AED'/><stop offset='100%25' stop-color='%2300F5D4'/></linearGradient></defs><rect width='36' height='36' rx='10' fill='%230F0B21'/><path d='M10 9h9a5 5 0 0 1 0 9H10V9zm0 9h10a5 5 0 0 1 0 9H10v-9z' fill='url(%23g)'/><circle cx='27' cy='9' r='3' fill='%2300F5D4'/></svg>">
+
+  <!-- Google Fonts: Space Grotesk (headings) & Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <!-- Ambient Midnight Violet & Mint Glow Backdrop -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="glow-blob glow-violet"></div>
+    <div class="glow-blob glow-mint"></div>
+  </div>
+
+  <!-- =====================================================================
+       ENTRY VIEW 1: LOGIN / SIGNUP / FORGOT PASSWORD
+       ===================================================================== -->
+  <section id="view-auth" class="entry-screen active" aria-label="Authentication">
+    <button type="button" class="theme-toggle-btn floating-theme-btn" id="theme-toggle-auth" title="Toggle dark / light mode" aria-label="Toggle theme">
+      <svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"></path>
+      </svg>
+    </button>
+
+    <div class="auth-layout container">
+      <!-- Left Hero Copy -->
+      <div class="auth-hero">
+        <div class="brand-wordmark brand-lg">
+          <svg class="brand-logo-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="authBrandBg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1E1348"/>
+                <stop offset="100%" stop-color="#4C1D95"/>
+              </linearGradient>
+              <linearGradient id="authBrandAccent" x1="10" y1="8" x2="31" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#A78BFA"/>
+                <stop offset="52%" stop-color="#7C3AED"/>
+                <stop offset="100%" stop-color="#00F5D4"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#authBrandBg)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+            <path d="M12 10.5H20.5C23.54 10.5 26 12.63 26 15.25C26 17.28 24.53 19.01 22.46 19.69C25.1 20.29 27 22.36 27 24.85C27 27.97 24.2 30.5 20.75 30.5H12V10.5Z" fill="url(#authBrandAccent)"/>
+            <path d="M16.2 14.3V18.1H20C21.2 18.1 22.1 17.25 22.1 16.2C22.1 15.15 21.2 14.3 20 14.3H16.2ZM16.2 21.8V26.7H20.5C21.9 26.7 22.9 25.65 22.9 24.25C22.9 22.85 21.9 21.8 20.5 21.8H16.2Z" fill="#0F0B21"/>
+            <circle cx="30" cy="10" r="3.2" fill="#00F5D4"/>
+          </svg>
+          <span><span class="brand-bill">Bill</span><span class="brand-evo">evo</span></span>
+        </div>
+        <h1 class="auth-headline">
+          Never miss<br>
+          a <span class="text-mint">bill</span> again.
+        </h1>
+      </div>
+
+      <!-- Right Auth Card -->
+      <div class="auth-card glass-card">
+        <!-- Login View -->
+        <div id="auth-login-panel">
+          <h2 class="auth-card-title">Welcome back</h2>
+          <p class="auth-card-subtitle">Log in to your Billevo account</p>
+
+          <form id="form-login" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="login-email" class="field-label">EMAIL</label>
+              <input type="email" id="login-email" class="field-input" placeholder="you@gmail.com" required>
+            </div>
+
+            <div class="form-field">
+              <label for="login-password" class="field-label">PASSWORD</label>
+              <input type="password" id="login-password" class="field-input" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-violet btn-full btn-lg">Log in</button>
+          </form>
+
+          <div class="auth-card-links">
+            <button type="button" class="link-mint" id="go-to-signup">New here? Create account</button>
+            <button type="button" class="link-mint" id="go-to-forgot">Forgot password?</button>
+          </div>
+        </div>
+
+        <!-- Signup View -->
+        <div id="auth-signup-panel" class="hidden">
+          <h2 class="auth-card-title">Create account</h2>
+          <p class="auth-card-subtitle">Start managing your bills with Billevo</p>
+
+          <form id="form-signup" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="signup-name" class="field-label">FULL NAME</label>
+              <input type="text" id="signup-name" class="field-input" placeholder="Abbass Ali" required>
+            </div>
+
+            <div class="form-field">
+              <label for="signup-email" class="field-label">EMAIL</label>
+              <input type="email" id="signup-email" class="field-input" placeholder="abbass@example.com" required>
+            </div>
+
+            <div class="form-field">
+              <label for="signup-password" class="field-label">PASSWORD</label>
+              <input type="password" id="signup-password" class="field-input" placeholder="Create a password" minlength="4" required>
+            </div>
+
+            <button type="submit" class="btn btn-violet btn-full btn-lg">Create account</button>
+          </form>
+
+          <div class="auth-card-links">
+            <button type="button" class="link-mint" id="go-to-login-from-signup">Already have an account? Log in</button>
+          </div>
+        </div>
+
+        <!-- Forgot Password View -->
+        <div id="auth-forgot-panel" class="hidden">
+          <h2 class="auth-card-title">Reset password</h2>
+          <p class="auth-card-subtitle">Enter your email and we will send a 6-digit code</p>
+
+          <form id="form-forgot" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="forgot-email" class="field-label">EMAIL</label>
+              <input type="email" id="forgot-email" class="field-input" placeholder="you@gmail.com" required>
+            </div>
+
+            <button type="submit" class="btn btn-violet btn-full btn-lg">Send reset code</button>
+          </form>
+
+          <div class="auth-card-links">
+            <button type="button" class="link-mint" id="go-to-login-from-forgot">Back to log in</button>
+          </div>
+        </div>
+
+        <!-- Set New Password View (after Forgot Password OTP verification) -->
+        <div id="auth-reset-panel" class="hidden">
+          <h2 class="auth-card-title">Set new password</h2>
+          <p class="auth-card-subtitle">
+            Create a new password for <strong id="reset-target-email">you@gmail.com</strong>
+          </p>
+
+          <form id="form-reset-password" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="reset-new-password" class="field-label">NEW PASSWORD</label>
+              <input type="password" id="reset-new-password" class="field-input" placeholder="Create a new password" minlength="4" required>
+            </div>
+
+            <div class="form-field">
+              <label for="reset-confirm-password" class="field-label">CONFIRM PASSWORD</label>
+              <input type="password" id="reset-confirm-password" class="field-input" placeholder="Repeat new password" minlength="4" required>
+            </div>
+
+            <button type="submit" class="btn btn-violet btn-full btn-lg">Update password</button>
+          </form>
+
+          <div class="auth-card-links">
+            <button type="button" class="link-mint" id="go-to-login-from-reset">Back to log in</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ENTRY VIEW 2: EMAIL VERIFICATION (6-DIGIT AUTO-ADVANCE)
+       ===================================================================== -->
+  <section id="view-verify" class="entry-screen" aria-label="Email Verification">
+    <button type="button" class="theme-toggle-btn floating-theme-btn" id="theme-toggle-verify" title="Toggle dark / light mode" aria-label="Toggle theme">
+      <svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"></path>
+      </svg>
+    </button>
+
+    <div class="verify-card glass-card">
+      <h2 class="verify-title" id="verify-title">Verify your email</h2>
+      <p class="verify-subtitle">
+        <span id="verify-subtitle-action">We sent a 6-digit code to</span><br>
+        <strong id="verify-target-email" class="verify-email-highlight">abbass@example.com</strong>
+      </p>
+
+      <form id="form-verify" novalidate>
+        <div class="otp-grid" id="otp-grid">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Digit 1" autocomplete="one-time-code">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Digit 2">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Digit 3">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Digit 4">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Digit 5">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="Digit 6">
+        </div>
+
+        <button type="submit" class="btn btn-violet btn-full btn-lg">Verify</button>
+      </form>
+
+      <p class="verify-hint">
+        Enter the 6-digit code sent to your Gmail.
+        <button type="button" class="link-mint" id="btn-resend-code">Resend code</button>
+      </p>
+      <p class="verify-hint" style="margin-top: 8px;">
+        <button type="button" class="link-mint" id="btn-back-to-login">Use a different email</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ENTRY VIEW 3: 3 WELCOME SCREENS MODAL
+       ===================================================================== -->
+  <div id="welcome-overlay" class="welcome-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-modal-card">
+      <div class="welcome-illustration-box" id="welcome-illustration">
+        <!-- SVG Illustration injected dynamically per slide -->
+      </div>
+
+      <h2 class="welcome-modal-title" id="welcome-title">Track your expenses</h2>
+      <p class="welcome-modal-desc" id="welcome-desc">
+        All your subscriptions and bills in one place, with the monthly total.
+      </p>
+
+      <div class="welcome-modal-footer">
+        <div class="welcome-dots" id="welcome-dots" aria-label="Slide progress">
+          <span class="dot active" data-slide="0"></span>
+          <span class="dot" data-slide="1"></span>
+          <span class="dot" data-slide="2"></span>
+        </div>
+
+        <div class="welcome-actions">
+          <button type="button" class="btn-welcome-skip" id="btn-welcome-skip">Skip</button>
+          <button type="button" class="btn btn-violet btn-welcome-next" id="btn-welcome-next">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN APPLICATION SHELL (NAVBAR + 6 PAGES + FOOTER)
+       ===================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="navbar-inner container">
+        <div class="navbar-left">
+          <a href="#home" class="brand-wordmark brand-sm" data-nav="home">
+            <svg class="brand-logo-mark brand-logo-mark-sm" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="navBrandBg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1E1348"/>
+                  <stop offset="100%" stop-color="#4C1D95"/>
+                </linearGradient>
+                <linearGradient id="navBrandAccent" x1="10" y1="8" x2="31" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#A78BFA"/>
+                  <stop offset="52%" stop-color="#7C3AED"/>
+                  <stop offset="100%" stop-color="#00F5D4"/>
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#navBrandBg)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+              <path d="M12 10.5H20.5C23.54 10.5 26 12.63 26 15.25C26 17.28 24.53 19.01 22.46 19.69C25.1 20.29 27 22.36 27 24.85C27 27.97 24.2 30.5 20.75 30.5H12V10.5Z" fill="url(#navBrandAccent)"/>
+              <path d="M16.2 14.3V18.1H20C21.2 18.1 22.1 17.25 22.1 16.2C22.1 15.15 21.2 14.3 20 14.3H16.2ZM16.2 21.8V26.7H20.5C21.9 26.7 22.9 25.65 22.9 24.25C22.9 22.85 21.9 21.8 20.5 21.8H16.2Z" fill="#0F0B21"/>
+              <circle cx="30" cy="10" r="3.2" fill="#00F5D4"/>
+            </svg>
+            <span><span class="brand-bill">Bill</span><span class="brand-evo">evo</span></span>
+          </a>
+
+          <nav class="nav-links" id="main-nav-links" aria-label="Primary Navigation">
+            <a href="#home" class="nav-link active" data-page="home">Home</a>
+            <a href="#dashboard" class="nav-link" data-page="dashboard">Dashboard</a>
+            <a href="#subscriptions" class="nav-link" data-page="subscriptions">Subscriptions</a>
+            <a href="#bills" class="nav-link" data-page="bills">Bills</a>
+            <a href="#expenses" class="nav-link" data-page="expenses">Expenses</a>
+            <a href="#reports" class="nav-link" data-page="reports">Reports</a>
+          </nav>
+        </div>
+
+        <div class="navbar-right">
+          <button type="button" class="theme-toggle-btn" id="theme-toggle-nav" title="Toggle dark / light mode" aria-label="Toggle theme">
+            <svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"></path>
+            </svg>
+          </button>
+
+          <div class="user-menu-wrap">
+            <button type="button" class="user-avatar-btn" id="user-avatar-btn" aria-haspopup="true" aria-expanded="false" title="Account menu">
+              <span id="user-avatar-initial">A</span>
+            </button>
+
+            <div class="user-dropdown hidden" id="user-dropdown" role="menu">
+              <div class="user-dropdown-header">
+                <div class="user-dropdown-name" id="dropdown-user-name">Abbass</div>
+                <div class="user-dropdown-email" id="dropdown-user-email">abbass@example.com</div>
+              </div>
+              <div class="user-dropdown-divider"></div>
+              <button type="button" class="user-dropdown-item text-red" id="btn-logout" role="menuitem">Log out</button>
+            </div>
+          </div>
+
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content container">
+
+      <!-- ======================== PAGE 1: HOME ======================== -->
+      <section id="page-home" class="app-page active">
+        <!-- WELCOME MAIN SECTION -->
+        <div class="home-welcome-section">
+          <div class="welcome-hero-banner glass-card">
+            <div class="welcome-hero-glow" aria-hidden="true"></div>
+            <div class="welcome-hero-content">
+              <h1 class="welcome-main-heading">Welcome to <span class="text-mint">Billevo</span></h1>
+              <p class="welcome-hero-desc">
+                Stay ahead of every recurring payment. Track subscriptions, set monthly budget limits, and never miss a due date again.
+              </p>
+              <div class="welcome-hero-actions">
+                <button type="button" class="btn btn-violet" data-goto="dashboard">
+                  <span>Open Dashboard</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </button>
+                <button type="button" class="btn btn-ghost" data-goto="subscriptions">Manage Subscriptions</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="welcome-cards-grid">
+            <div class="welcome-feature-card glass-card">
+              <div class="welcome-card-top">
+                <div class="feature-icon-tile" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                    <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                  </svg>
+                </div>
+                <span class="welcome-step-num">01</span>
+              </div>
+              <h3>Track your expenses</h3>
+              <p>All subscriptions and bills in one place with your live monthly total and category breakdown.</p>
+              <button type="button" class="card-action-link" data-goto="expenses">
+                <span>Open expenses</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="welcome-feature-card glass-card">
+              <div class="welcome-card-top">
+                <div class="feature-icon-tile" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+                  </svg>
+                </div>
+                <span class="welcome-step-num">02</span>
+              </div>
+              <h3>Set your budget</h3>
+              <p>Set a monthly spending limit and see how much headroom is left in real time.</p>
+              <button type="button" class="card-action-link" data-goto="expenses" data-focus="budget">
+                <span>Set budget</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="welcome-feature-card glass-card">
+              <div class="welcome-card-top">
+                <div class="feature-icon-tile" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                  </svg>
+                </div>
+                <span class="welcome-step-num">03</span>
+              </div>
+              <h3>Manage your bills</h3>
+              <p>Get timely reminders, preview alerts, and mark bills as paid in one click.</p>
+              <button type="button" class="card-action-link" data-goto="bills">
+                <span>Open bills</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABOUT US SECTION -->
+        <div class="home-info-section" id="home-about-section">
+          <span class="section-eyebrow">ABOUT US</span>
+          <h2 class="welcome-section-heading">Simple bill tracking, built for peace of mind</h2>
+          <p class="welcome-section-sub">
+            Billevo keeps your recurring subscriptions, due dates, and monthly budgets organized in one place.
+          </p>
+
+          <div class="about-cards-grid">
+            <div class="about-simple-card glass-card">
+              <div class="about-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+              </div>
+              <h3>Timely Reminders</h3>
+              <p>Email alerts scheduled 2 days before and on every due date so nothing slips past you.</p>
+            </div>
+
+            <div class="about-simple-card glass-card">
+              <div class="about-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 3v18h18"></path>
+                  <path d="M18 17V9"></path>
+                  <path d="M13 17V5"></path>
+                  <path d="M8 17v-3"></path>
+                </svg>
+              </div>
+              <h3>Budget Clarity</h3>
+              <p>Set a monthly spending limit and watch your expenses and reports update instantly.</p>
+            </div>
+
+            <div class="about-simple-card glass-card">
+              <div class="about-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <h3>Tracking Only</h3>
+              <p>No bank cards or real payments inside Billevo — pay outside and mark paid in one click.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTACT US SECTION -->
+        <div class="home-info-section" id="home-contact-section">
+          <span class="section-eyebrow">CONTACT US</span>
+          <h2 class="welcome-section-heading">Have a question or feedback?</h2>
+          <p class="welcome-section-sub">Reach out to the Billevo team and we will get back to you.</p>
+
+          <div class="contact-grid">
+            <div class="glass-card panel-card contact-info-card">
+              <h3>Support Details</h3>
+              <p class="contact-lead">Need help with your subscriptions, budget, or reminders? Reach out anytime.</p>
+
+              <div class="contact-detail-list">
+                <div class="contact-detail-item">
+                  <div class="contact-detail-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="contact-label">Email</span>
+                    <strong>support@billevo.app</strong>
+                  </div>
+                </div>
+
+                <div class="contact-detail-item">
+                  <div class="contact-detail-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="contact-label">Support Hours</span>
+                    <strong>Mon – Fri · 9:00 AM – 5:00 PM</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card panel-card">
+              <form id="form-contact" class="contact-form" novalidate>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="contact-name" class="field-label">YOUR NAME</label>
+                    <input type="text" id="contact-name" class="field-input" placeholder="Abbass Ali" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="contact-email" class="field-label">EMAIL</label>
+                    <input type="email" id="contact-email" class="field-input" placeholder="abbass@example.com" required>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="contact-message" class="field-label">MESSAGE</label>
+                  <textarea id="contact-message" class="field-input contact-textarea" rows="3" placeholder="Tell us how we can help..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-mint">Send message</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PAGE 2: DASHBOARD ======================== -->
+      <section id="page-dashboard" class="app-page">
+        <div class="dash-hero-header glass-card">
+          <div class="dash-hero-left">
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Visual overview of your bills, monthly budget, and spending trends.</p>
+          </div>
+          <div class="dash-hero-actions">
+            <button type="button" class="btn btn-violet" data-goto="subscriptions">+ Add Subscription</button>
+            <button type="button" class="btn btn-ghost" data-goto="bills">View Bills</button>
+          </div>
+        </div>
+
+        <!-- 3 KPI Cards -->
+        <div class="kpi-grid kpi-grid-3">
+          <div class="kpi-card kpi-card-enhanced kpi-accent-amber glass-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Unpaid bills</span>
+              <span class="kpi-icon-badge kpi-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
+                  <path d="M12 8v4"></path>
+                  <path d="M12 16h.01"></path>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="dash-kpi-unpaid">2</div>
+            <span class="kpi-sub-note">Pending this cycle</span>
+          </div>
+          <div class="kpi-card kpi-card-enhanced kpi-accent-mint glass-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Budget left</span>
+              <span class="kpi-icon-badge kpi-icon-mint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value text-amber" id="dash-kpi-left">Rs. 521</div>
+            <span class="kpi-sub-note">Remaining monthly limit</span>
+          </div>
+          <div class="kpi-card kpi-card-enhanced kpi-accent-violet glass-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Next due</span>
+              <span class="kpi-icon-badge kpi-icon-violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="dash-kpi-next">29 Nov</div>
+            <span class="kpi-sub-note">Upcoming payment date</span>
+          </div>
+        </div>
+
+        <!-- Dashboard Charts Grid: Monthly Budget Donut + Bills Chart + Monthly Spending Chart -->
+        <div class="dashboard-charts-grid">
+          <div class="dashboard-charts-top">
+            <!-- Monthly Budget Donut Chart -->
+            <div class="glass-card panel-card">
+              <div class="panel-header-simple">
+                <h2 class="panel-title">Monthly budget</h2>
+              </div>
+              <div id="dash-budget-donut">
+                <!-- Interactive SVG Donut Chart rendered by charts.js -->
+              </div>
+            </div>
+
+            <!-- Bills Graph / Chart -->
+            <div class="glass-card panel-card">
+              <div class="panel-header">
+                <h2 class="panel-title">Bills</h2>
+                <span class="panel-hint">By service &amp; status</span>
+              </div>
+              <div class="chart-container" id="dash-bills-chart">
+                <!-- Interactive SVG Bills Chart rendered by charts.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Spending Chart Card -->
+          <div class="glass-card panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">Monthly spending</h2>
+              <span class="panel-hint">Select a month</span>
+            </div>
+
+            <div class="chart-summary-strip" id="dash-chart-summary">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <div class="chart-container" id="dash-spending-chart">
+              <!-- Interactive SVG Bar Chart rendered by charts.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PAGE 3: SUBSCRIPTIONS ======================== -->
+      <section id="page-subscriptions" class="app-page">
+        <div class="page-header-row">
+          <div>
+            <h1 class="page-title">Subscriptions</h1>
+            <p class="page-subtitle">Add, update or delete the services you pay for.</p>
+          </div>
+          <button type="button" class="btn btn-mint" id="subs-btn-add-sub">+ Add subscription</button>
+        </div>
+
+        <div class="glass-card panel-card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SERVICE</th>
+                  <th>AMOUNT</th>
+                  <th>DUE</th>
+                  <th>STATUS</th>
+                  <th class="text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="subs-tbody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PAGE 4: BILLS ======================== -->
+      <section id="page-bills" class="app-page">
+        <div class="page-header-row">
+          <div>
+            <h1 class="page-title">Bills</h1>
+            <p class="page-subtitle">Pay outside Billevo, then mark the bill as paid here.</p>
+          </div>
+        </div>
+
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">This month</h2>
+            <div class="segmented-tabs" data-filter-group="bills">
+              <button type="button" class="seg-tab active" data-filter="all">All</button>
+              <button type="button" class="seg-tab" data-filter="unpaid">Unpaid</button>
+              <button type="button" class="seg-tab" data-filter="paid">Paid</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>BILL</th>
+                  <th>AMOUNT</th>
+                  <th>DUE</th>
+                  <th>STATUS</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="bills-page-tbody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PAGE 5: EXPENSES & BUDGET ======================== -->
+      <section id="page-expenses" class="app-page">
+        <div class="page-header-row">
+          <div>
+            <h1 class="page-title">Expenses &amp; budget</h1>
+            <p class="page-subtitle">November 2026</p>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card glass-card">
+            <span class="kpi-label">Total this month</span>
+            <div class="kpi-value text-mint" id="exp-kpi-total">Rs. 2,479</div>
+          </div>
+          <div class="kpi-card glass-card">
+            <span class="kpi-label">Unpaid bills</span>
+            <div class="kpi-value" id="exp-kpi-unpaid">2</div>
+          </div>
+          <div class="kpi-card glass-card">
+            <span class="kpi-label">Budget left</span>
+            <div class="kpi-value text-amber" id="exp-kpi-left">Rs. 521</div>
+          </div>
+          <div class="kpi-card glass-card">
+            <span class="kpi-label">Next due</span>
+            <div class="kpi-value" id="exp-kpi-next">29 Nov</div>
+          </div>
+        </div>
+
+        <div class="expenses-split-grid">
+          <!-- Where the money goes -->
+          <div class="glass-card panel-card">
+            <div class="panel-header-simple">
+              <h2 class="panel-title">Where the money goes</h2>
+            </div>
+            <div class="spend-split-list" id="expenses-split-list">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Monthly Budget -->
+          <div class="glass-card panel-card" id="expenses-budget-card">
+            <div class="panel-header-simple">
+              <h2 class="panel-title">Monthly budget</h2>
+            </div>
+
+            <div class="budget-widget" data-budget-widget="expenses">
+              <div class="budget-top-row">
+                <span class="budget-ratio" id="exp-budget-ratio">Rs. 2,479 of Rs. 3,000</span>
+                <strong class="budget-percent" id="exp-budget-pct">83%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fill-amber" id="exp-budget-bar" style="width: 83%;"></div>
+              </div>
+              <p class="budget-status-text text-amber" id="exp-budget-status">
+                You have used 83% of your monthly budget.
+              </p>
+
+              <div class="budget-input-row">
+                <input type="number" min="500" max="100000" step="100" value="3000" class="field-input budget-number-input" id="exp-budget-input" aria-label="Monthly budget amount">
+                <span class="budget-unit-label">Rs. per month</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PAGE 6: REPORTS ======================== -->
+      <section id="page-reports" class="app-page">
+        <div class="page-header-row">
+          <div>
+            <h1 class="page-title">Reports</h1>
+            <p class="page-subtitle">Monthly spending. June to October figures are sample history.</p>
+          </div>
+        </div>
+
+        <div class="reports-grid">
+          <!-- Monthly Spending + Save Report Actions -->
+          <div class="glass-card panel-card">
+            <div class="panel-header-simple">
+              <h2 class="panel-title">Monthly spending</h2>
+            </div>
+
+            <div class="chart-summary-strip" id="reports-chart-summary">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <div class="chart-container" id="reports-spending-chart">
+              <!-- Interactive SVG Bar Chart rendered by charts.js -->
+            </div>
+
+            <div class="reports-actions-row">
+              <button type="button" class="btn btn-mint" id="btn-save-monthly-report">Save monthly report</button>
+            </div>
+          </div>
+
+          <!-- Saved Reports -->
+          <div class="glass-card panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">Saved reports</h2>
+              <span class="panel-hint" id="saved-reports-count"></span>
+            </div>
+            <div id="saved-reports-container" class="saved-reports-container">
+              <p class="empty-state-text">No saved reports yet.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-inner container">
+        <span class="footer-copy">Billevo &copy; 2026. Reminders and tracking only. No real payments.</span>
+        <div class="footer-links">
+          <a href="#subscriptions" data-goto="subscriptions">Subscriptions</a>
+          <span>&middot;</span>
+          <a href="#bills" data-goto="bills">Bills</a>
+          <span>&middot;</span>
+          <a href="#expenses" data-goto="expenses">Expenses</a>
+          <span>&middot;</span>
+          <a href="#reports" data-goto="reports">Reports</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: ADD / EDIT SUBSCRIPTION
+       ===================================================================== -->
+  <div id="sub-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="sub-modal-title">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="sub-modal-title">Add subscription</h2>
+        <button type="button" class="modal-close-btn" id="sub-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="form-subscription" class="modal-form" novalidate>
+        <input type="hidden" id="sub-edit-id">
+
+        <div class="form-field">
+          <label for="sub-name" class="field-label">SERVICE NAME</label>
+          <input type="text" id="sub-name" class="field-input" placeholder="e.g. Netflix, Spotify, Electricity" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="sub-amount" class="field-label">AMOUNT (RS.)</label>
+            <input type="number" id="sub-amount" class="field-input" min="1" step="1" placeholder="1500" required>
+          </div>
+
+          <div class="form-field">
+            <label for="sub-cycle" class="field-label">BILLING CYCLE</label>
+            <select id="sub-cycle" class="field-input">
+              <option value="Monthly">Monthly</option>
+              <option value="Yearly">Yearly</option>
+              <option value="Weekly">Weekly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="sub-due-date" class="field-label">DUE DATE</label>
+            <input type="date" id="sub-due-date" class="field-input" required>
+          </div>
+
+          <div class="form-field">
+            <label for="sub-status" class="field-label">STATUS</label>
+            <select id="sub-status" class="field-input">
+              <option value="auto">Auto (based on due date)</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="due_soon">Due soon</option>
+              <option value="due_today">Due today</option>
+              <option value="overdue">Overdue</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-outline" id="sub-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-mint" id="sub-modal-submit">Save subscription</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: REPORT DETAILS / EXPORT
+       ===================================================================== -->
+  <div id="report-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-card glass-card modal-wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="report-modal-title">Report Summary</h2>
+        <button type="button" class="modal-close-btn" id="report-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="report-modal-body" class="report-modal-body"></div>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-outline" id="report-modal-download">Download JSON</button>
+        <button type="button" class="btn btn-violet" id="report-modal-done">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="js/models.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Billevo Animations & Micro-interactions
+   ========================================================================== */
+
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes modalSpring {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(16px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.015) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes toastBounce {
+  0% {
+    opacity: 0;
+    transform: translateX(32px) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-4px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes cardStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatGlow {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-12px, 10px) scale(1.08);
+  }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.app-page.active {
+  animation: pageReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.welcome-hero-glow {
+  animation: floatGlow 7s ease-in-out infinite;
+}
+
+.welcome-cards-grid .welcome-feature-card {
+  animation: cardStaggerIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.welcome-cards-grid .welcome-feature-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.welcome-cards-grid .welcome-feature-card:nth-child(2) {
+  animation-delay: 0.13s;
+}
+
+.welcome-cards-grid .welcome-feature-card:nth-child(3) {
+  animation-delay: 0.21s;
+}
+
+/* Section & grid entrance motions */
+.app-page.active .home-info-section,
+.app-page.active .page-header,
+.app-page.active .kpi-grid,
+.app-page.active .dashboard-grid,
+.app-page.active .bills-layout,
+.app-page.active .expenses-layout,
+.app-page.active .reports-layout {
+  animation: cardStaggerIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.app-page.active .home-info-section {
+  animation-delay: 0.14s;
+}
+
+.app-page.active .kpi-grid {
+  animation-delay: 0.08s;
+}
+
+.app-page.active .dashboard-grid,
+.app-page.active .bills-layout,
+.app-page.active .expenses-layout,
+.app-page.active .reports-layout {
+  animation-delay: 0.16s;
+}
+
+.app-page.active .about-cards-grid .about-simple-card,
+.app-page.active .kpi-grid .kpi-card {
+  animation: cardStaggerIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.app-page.active .about-cards-grid .about-simple-card:nth-child(1),
+.app-page.active .kpi-grid .kpi-card:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.app-page.active .about-cards-grid .about-simple-card:nth-child(2),
+.app-page.active .kpi-grid .kpi-card:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.app-page.active .about-cards-grid .about-simple-card:nth-child(3),
+.app-page.active .kpi-grid .kpi-card:nth-child(3) {
+  animation-delay: 0.26s;
+}
+
+.app-page.active .kpi-grid .kpi-card:nth-child(4) {
+  animation-delay: 0.34s;
+}
+
+.glass-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-3px);
+}
+
+.welcome-modal-card,
+.modal-card {
+  animation: modalSpring 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast {
+  animation: toastBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shake {
+  animation: shakeX 0.32s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-page.active,
+  .app-page.active .home-info-section,
+  .app-page.active .page-header,
+  .app-page.active .kpi-grid,
+  .app-page.active .dashboard-grid,
+  .app-page.active .bills-layout,
+  .app-page.active .expenses-layout,
+  .app-page.active .reports-layout,
+  .app-page.active .about-cards-grid .about-simple-card,
+  .app-page.active .kpi-grid .kpi-card,
+  .welcome-hero-glow,
+  .welcome-cards-grid .welcome-feature-card,
+  .welcome-modal-card,
+  .modal-card,
+  .toast,
+  .shake {
+    animation: none !important;
+    transition: none !important;
+  }
+}

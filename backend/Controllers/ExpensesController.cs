@@ -1,95 +1,65 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
 
-// [ApiController] = enables automatic JSON parsing & validation; [Route] = base URL is /api/expenses
-// ControllerBase = built-in ASP.NET class that gives us Ok(), BadRequest(), NotFound(), etc.
+// Handles expense and budget APIs (/api/expenses)
 [ApiController]
 [Route("api/expenses")]
 public class ExpensesController : ControllerBase
 {
     private readonly ExpenseManager _expenseManager;
 
-    // Default constructor: [ActivatorUtilitiesConstructor] tells ASP.NET to use this constructor when ExpenseManager is not in DI
-    [ActivatorUtilitiesConstructor]
+    // Default constructor: creates its own ExpenseManager
     public ExpensesController()
     {
         _expenseManager = new ExpenseManager();
     }
 
-    // Parameterized constructor: receives ExpenseManager if registered in Dependency Injection
+    // Parameterized constructor: receives ExpenseManager from ASP.NET
     public ExpensesController(ExpenseManager expenseManager)
     {
         _expenseManager = expenseManager;
     }
 
-    // [HttpGet] = handles GET /api/expenses/budget/5
-    // Fetches the saved monthly budget limit for a specific user
-    [HttpGet("budget/{userId}")]
-    public async Task<IActionResult> GetBudget(int userId)
+    // GET /api/expenses/summary/5 -> returns current month's expenses and budget
+    [HttpGet("summary/{userId}")]
+    public async Task<IActionResult> GetMonthlySummary(int userId)
     {
         if (userId <= 0)
             return BadRequest(new { ok = false, error = "Invalid userId." });
 
+        int year = DateTime.Now.Year;
+        int month = DateTime.Now.Month;
+
         Budget? budget = await _expenseManager.GetBudgetAsync(userId);
-        if (budget == null)
-            return NotFound(new { ok = false, error = "No budget found for this user." });
+        decimal totalExpenses = await _expenseManager.CalculateMonthlyExpensesAsync(userId, year, month);
+        decimal remaining = await _expenseManager.GetRemainingBudgetAsync(userId, year, month);
+        bool isOverBudget = await _expenseManager.IsOverBudgetAsync(userId, year, month);
 
-        return Ok(new { ok = true, budget });
-    }
-
-    // [HttpPost] = handles POST /api/expenses/budget
-    // [FromBody] = reads userId and monthlySpendingLimit from JSON into our BudgetRequest DTO
-    [HttpPost("budget")]
-    public async Task<IActionResult> SetBudget([FromBody] BudgetRequest request)
-    {
-        if (request == null || request.UserId <= 0 || request.MonthlySpendingLimit <= 0)
-            return BadRequest(new { ok = false, error = "Valid userId and monthlySpendingLimit are required." });
-
-        // Saves a new budget row or updates the existing budget for this user
-        await _expenseManager.SetMonthlyBudgetAsync(request.UserId, request.MonthlySpendingLimit);
+        decimal limit = 0;
+        if (budget != null)
+            limit = budget.MonthlySpendingLimit;
 
         return Ok(new
         {
             ok = true,
-            message = "Monthly budget saved successfully.",
-            userId = request.UserId,
-            monthlySpendingLimit = request.MonthlySpendingLimit
-        });
-    }
-
-    // [HttpGet] = handles GET /api/expenses/monthly/5?year=2026&month=12
-    // [FromQuery] = reads optional ?year=...&month=... values from the URL
-    [HttpGet("monthly/{userId}")]
-    public async Task<IActionResult> GetMonthlyExpenses(int userId, [FromQuery] int? year, [FromQuery] int? month)
-    {
-        if (userId <= 0)
-            return BadRequest(new { ok = false, error = "Invalid userId." });
-
-        // ?? (null-coalescing): if year/month is not given in URL, use current year/month
-        int targetYear = year ?? DateTime.Now.Year;
-        int targetMonth = month ?? DateTime.Now.Month;
-
-        if (targetMonth < 1 || targetMonth > 12)
-            return BadRequest(new { ok = false, error = "Month must be between 1 and 12." });
-
-        // Calculate total bills for the month, budget limit, remaining amount, and over-budget status
-        decimal totalExpenses = await _expenseManager.CalculateMonthlyExpensesAsync(userId, targetYear, targetMonth);
-        Budget? budget = await _expenseManager.GetBudgetAsync(userId);
-        decimal remainingBudget = await _expenseManager.GetRemainingBudgetAsync(userId, targetYear, targetMonth);
-        bool isOverBudget = await _expenseManager.IsOverBudgetAsync(userId, targetYear, targetMonth);
-
-        return Ok(new
-        {
-            ok = true,
-            userId,
-            year = targetYear,
-            month = targetMonth,
-            monthlyLimit = budget?.MonthlySpendingLimit ?? 0m,
+            year,
+            month,
+            monthlyLimit = limit,
             totalExpenses,
-            remainingBudget,
+            remaining,
             isOverBudget
         });
+    }
+
+    // POST /api/expenses/budget -> sets or updates the user's monthly budget
+    [HttpPost("budget")]
+    public async Task<IActionResult> SetMonthlyBudget([FromBody] Budget budget)
+    {
+        if (budget == null || budget.UserId <= 0 || budget.MonthlySpendingLimit < 0)
+            return BadRequest(new { ok = false, error = "Valid userId and limit are required." });
+
+        await _expenseManager.SetMonthlyBudgetAsync(budget.UserId, budget.MonthlySpendingLimit);
+        return Ok(new { ok = true, message = "Monthly budget updated." });
     }
 }

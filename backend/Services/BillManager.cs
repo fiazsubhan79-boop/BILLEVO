@@ -97,7 +97,7 @@ public class BillManager
     public async Task<List<Bill>> GetUnpaidBillsByUserAsync(int userId)
     {
         var allBills = await GetBillsByUserAsync(userId);
-        return allBills.FindAll(b => b.Status.Equals("Unpaid", StringComparison.OrdinalIgnoreCase));
+        return allBills.FindAll(b => !b.Status.Equals("Paid", StringComparison.OrdinalIgnoreCase));
     }
 
     public async Task<Payment?> MarkBillAsPaidAsync(int billId)

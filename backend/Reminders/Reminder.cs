@@ -91,7 +91,7 @@ public class Reminder
             INNER JOIN Bills b ON r.bill_id = b.bill_id
             INNER JOIN Users u ON b.user_id = u.user_id
             WHERE r.is_sent = 0
-              AND b.status = 'Unpaid'
+              AND b.status <> 'Paid'
               AND r.reminder_date <= @Now;";
 
         await using (var selectCmd = new SqlCommand(selectQuery, connection))

@@ -41,7 +41,7 @@ public class TwoDayReminder : Reminder
             INNER JOIN Users u ON b.user_id = u.user_id
             WHERE r.is_sent = 0
               AND r.type = '2 days before'
-              AND b.status = 'Unpaid'
+              AND b.status <> 'Paid'
               AND CAST(r.reminder_date AS DATE) <= CAST(GETDATE() AS DATE);";
 
         // Read all matching rows into our lists before closing the SqlDataReader

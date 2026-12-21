@@ -38,11 +38,53 @@
     currentPage: 'home',
     dashFilter: 'all',
     billsFilter: 'all',
-    selectedBillId: 'sub_netflix',
+    billsSearch: '',
+    billsCycle: 'all',
+    selectedBillId: null,
     selectedChartMonth: 'Nov',
     welcomeSlide: 0,
-    activeReportId: null
+    activeReportId: null,
+    activeUserId: db.data.session.dbUserId || 1
   };
+
+  async function syncFromBackend() {
+    try {
+      const [subsRes, billsRes, expRes] = await Promise.all([
+        BackendApi.getSubscriptions(state.activeUserId),
+        BackendApi.getBills(state.activeUserId),
+        BackendApi.getExpenseSummary(state.activeUserId)
+      ]);
+
+      if (subsRes && subsRes.ok && Array.isArray(subsRes.subscriptions) && subsRes.subscriptions.length > 0) {
+        const billsList = (billsRes && billsRes.ok && Array.isArray(billsRes.bills)) ? billsRes.bills : [];
+        db.data.subscriptions = subsRes.subscriptions.map(s => {
+          const matchingBill = billsList.find(b => b.subscriptionId === s.subscriptionId);
+          const isPaid = matchingBill ? String(matchingBill.status).toLowerCase() === 'paid' : false;
+          return {
+            id: `sub_db_${s.subscriptionId}`,
+            dbSubscriptionId: s.subscriptionId,
+            dbBillId: matchingBill ? matchingBill.billId : null,
+            name: s.name,
+            amount: Number(s.amount),
+            cycle: s.billingCycle || 'Monthly',
+            dueDate: String(s.dueDate).slice(0, 10),
+            paid: isPaid,
+            manualStatus: isPaid ? 'paid' : 'auto',
+            paidDate: isPaid ? String(s.dueDate).slice(0, 10) : null
+          };
+        });
+      }
+
+      if (expRes && expRes.ok && Number(expRes.monthlyLimit) > 0) {
+        db.data.budgetLimit = Number(expRes.monthlyLimit);
+      }
+
+      db.save();
+      renderAll();
+    } catch {
+      // Backend offline — continue smoothly with localStorage data
+    }
+  }
 
   const WELCOME_SLIDES = [
     {
@@ -423,11 +465,13 @@
     }
 
     return bills.map(bill => {
-      const st = bill.getStatus();
       const isSelected = selectable && bill.id === state.selectedBillId;
+      const statusBadge = bill.paid
+        ? `<span class="status-pill pill-violet">Paid</span>`
+        : `<span class="status-pill pill-red">Unpaid</span>`;
       const actionBtn = bill.paid
-        ? `<button type="button" class="btn btn-sm btn-outline-violet js-toggle-paid" data-id="${bill.id}">Undo</button>`
-        : `<button type="button" class="btn btn-sm btn-mint js-toggle-paid" data-id="${bill.id}">Mark paid</button>`;
+        ? ''
+        : `<button type="button" class="btn btn-sm btn-mint js-toggle-paid" data-id="${bill.id}">Mark as paid</button>`;
 
       return `
         <tr class="${selectable ? 'selectable-row' : ''} ${isSelected ? 'selected-row' : ''}" data-bill-id="${bill.id}">
@@ -437,7 +481,7 @@
           </td>
           <td>${formatRs(bill.amount)}</td>
           <td>${formatShortDate(bill.dueDate)}</td>
-          <td><span class="status-pill ${st.pillClass}">${st.label}</span></td>
+          <td>${statusBadge}</td>
           <td class="text-right">${actionBtn}</td>
         </tr>
       `;
@@ -446,7 +490,21 @@
 
   function renderBillsTables() {
     const dashBills = billManager.getBills(state.dashFilter);
-    const billsPageBills = billManager.getBills(state.billsFilter);
+    const searchQuery = (state.billsSearch || '').trim().toLowerCase();
+    const cycleFilter = (state.billsCycle || 'all').toLowerCase();
+    const billsPageBills = billManager.getBills(state.billsFilter).filter(bill => {
+      if (cycleFilter !== 'all' && (bill.cycle || '').toLowerCase() !== cycleFilter) {
+        return false;
+      }
+      if (!searchQuery) return true;
+      const statusLabel = bill.getStatus().label.toLowerCase();
+      return (
+        bill.name.toLowerCase().includes(searchQuery) ||
+        statusLabel.includes(searchQuery) ||
+        String(bill.amount).includes(searchQuery) ||
+        (bill.cycle || '').toLowerCase().includes(searchQuery)
+      );
+    });
 
     const dashTbody = document.getElementById('dash-bills-tbody');
     const billsTbody = document.getElementById('bills-page-tbody');
@@ -467,7 +525,12 @@
       btn.addEventListener('click', e => {
         e.stopPropagation();
         const id = btn.getAttribute('data-id');
+        const target = billManager.getBillById(id);
         const updated = billManager.togglePaid(id);
+        if (updated && updated.paid) {
+          const apiBillId = (target && target.dbBillId) ? target.dbBillId : id;
+          BackendApi.payBill(apiBillId).catch(() => {});
+        }
         if (updated) {
           showToast(
             updated.paid ? 'Bill marked as paid' : 'Bill marked unpaid',
@@ -533,6 +596,9 @@
         const id = btn.getAttribute('data-id');
         const target = billManager.getBillById(id);
         subManager.delete(id);
+        if (target && target.dbSubscriptionId) {
+          BackendApi.deleteSubscription(target.dbSubscriptionId, state.activeUserId).catch(() => {});
+        }
         showToast('Subscription deleted', target ? `${target.name} removed.` : 'Subscription removed.', 'red');
         renderAll();
       });
@@ -744,7 +810,6 @@
     const amountInput = document.getElementById('sub-amount');
     const cycleInput = document.getElementById('sub-cycle');
     const dateInput = document.getElementById('sub-due-date');
-    const statusInput = document.getElementById('sub-status');
 
     if (editId) {
       const bill = billManager.getBillById(editId);
@@ -756,7 +821,6 @@
       amountInput.value = bill.amount;
       cycleInput.value = bill.cycle;
       dateInput.value = bill.dueDate;
-      statusInput.value = bill.paid ? 'paid' : (bill.manualStatus || 'auto');
     } else {
       titleEl.textContent = 'Add subscription';
       submitBtn.textContent = 'Save subscription';
@@ -765,7 +829,6 @@
       amountInput.value = '';
       cycleInput.value = 'Monthly';
       dateInput.value = REFERENCE_TODAY;
-      statusInput.value = 'auto';
     }
 
     overlay.classList.remove('hidden');
@@ -774,6 +837,24 @@
 
   function closeSubscriptionModal() {
     document.getElementById('sub-modal-overlay').classList.add('hidden');
+  }
+
+  function openExpenseModal() {
+    const overlay = document.getElementById('exp-modal-overlay');
+    const amountInput = document.getElementById('exp-amount');
+    const periodInput = document.getElementById('exp-period');
+    const methodInput = document.getElementById('exp-payment-method');
+
+    amountInput.value = '';
+    periodInput.value = 'Monthly';
+    methodInput.value = 'Cash';
+
+    overlay.classList.remove('hidden');
+    amountInput.focus();
+  }
+
+  function closeExpenseModal() {
+    document.getElementById('exp-modal-overlay').classList.add('hidden');
   }
 
   function openReportModal(reportId) {
@@ -884,6 +965,14 @@
           showToast('Login failed', 'Invalid email or password.', 'red');
           return;
         }
+        BackendApi.login(email, password).then(apiRes => {
+          if (apiRes && apiRes.ok && apiRes.user && apiRes.user.userId) {
+            db.data.session.dbUserId = apiRes.user.userId;
+            state.activeUserId = apiRes.user.userId;
+            db.save();
+            syncFromBackend();
+          }
+        }).catch(() => {});
         showToast('OTP sent', `6-digit login code sent to ${user.email}. Check your Gmail.`, 'mint');
         showVerifyScreen(user.email, 'LoginVerification');
       });
@@ -914,6 +1003,13 @@
           showToast('Cannot create account', 'An account with this email already exists.', 'red');
           return;
         }
+        BackendApi.signup(name, email, password).then(apiRes => {
+          if (apiRes && apiRes.ok && apiRes.userId) {
+            db.data.session.dbUserId = apiRes.userId;
+            state.activeUserId = apiRes.userId;
+            db.save();
+          }
+        }).catch(() => {});
         showToast('OTP sent', `6-digit code sent to ${user.email}. Check your Gmail.`, 'mint');
         showVerifyScreen(user.email, 'AccountVerification');
       });
@@ -1178,9 +1274,27 @@
       });
     });
 
+    // Bills Search & Cycle Filter
+    const billsSearchInput = document.getElementById('bills-search-input');
+    if (billsSearchInput) {
+      billsSearchInput.addEventListener('input', e => {
+        state.billsSearch = e.target.value;
+        renderBillsTables();
+      });
+    }
+
+    const billsCycleFilter = document.getElementById('bills-cycle-filter');
+    if (billsCycleFilter) {
+      billsCycleFilter.addEventListener('change', e => {
+        state.billsCycle = e.target.value;
+        renderBillsTables();
+      });
+    }
+
     // Budget Sliders & Numeric Inputs (Synced across Dashboard & Expenses)
     const handleBudgetChange = val => {
       expenseManager.setBudgetLimit(val);
+      BackendApi.setMonthlyBudget(state.activeUserId, Number(val) || 0).catch(() => {});
       renderHome();
       renderKPIs();
       renderBudgetWidgets();
@@ -1222,7 +1336,8 @@
       const amount = Number(document.getElementById('sub-amount').value);
       const cycle = document.getElementById('sub-cycle').value;
       const dueDate = document.getElementById('sub-due-date').value;
-      const manualStatus = document.getElementById('sub-status').value;
+      const existingBill = editId ? billManager.getBillById(editId) : null;
+      const manualStatus = existingBill && existingBill.paid ? 'paid' : 'auto';
 
       if (!name || !amount || amount <= 0 || !dueDate) {
         showToast('Invalid details', 'Please fill in service name, amount and due date.', 'amber');
@@ -1231,10 +1346,37 @@
 
       if (editId) {
         subManager.update(editId, { name, amount, cycle, dueDate, manualStatus });
+        if (existingBill && existingBill.dbSubscriptionId) {
+          BackendApi.updateSubscription(existingBill.dbSubscriptionId, {
+            userId: state.activeUserId,
+            name,
+            amount,
+            billingCycle: cycle,
+            dueDate,
+            status: existingBill.paid ? 'Paid' : 'Active'
+          }).catch(() => {});
+        }
         showToast('Subscription updated', `${name} updated to ${formatRs(amount)}.`, 'mint');
       } else {
         const created = subManager.add({ name, amount, cycle, dueDate, manualStatus });
         state.selectedBillId = created.id;
+        BackendApi.createSubscription({
+          userId: state.activeUserId,
+          name,
+          amount,
+          billingCycle: cycle,
+          dueDate,
+          status: 'Active'
+        }).then(res => {
+          if (res && res.ok) {
+            const record = db.data.subscriptions.find(s => s.id === created.id);
+            if (record) {
+              record.dbSubscriptionId = res.subscriptionId;
+              record.dbBillId = res.billId;
+              db.save();
+            }
+          }
+        }).catch(() => {});
         showToast('Subscription added', `${name} (${formatRs(amount)}) added.`, 'mint');
       }
 
@@ -1242,9 +1384,43 @@
       renderAll();
     });
 
+    // Add Expense button & Modal controls
+    const addExpBtn = document.getElementById('exp-btn-add-expense');
+    if (addExpBtn) addExpBtn.addEventListener('click', openExpenseModal);
+
+    document.getElementById('exp-modal-close').addEventListener('click', closeExpenseModal);
+    document.getElementById('exp-modal-cancel').addEventListener('click', closeExpenseModal);
+    document.getElementById('exp-modal-overlay').addEventListener('click', e => {
+      if (e.target.id === 'exp-modal-overlay') closeExpenseModal();
+    });
+
+    document.getElementById('form-expense').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = Number(document.getElementById('exp-amount').value);
+      const period = document.getElementById('exp-period').value;
+      const paymentMethod = document.getElementById('exp-payment-method').value;
+
+      if (!amount || amount <= 0) {
+        showToast('Invalid details', 'Please enter a valid budget amount in Rs.', 'amber');
+        return;
+      }
+
+      const budget = expenseManager.setBudgetLimit(amount, { period, paymentMethod });
+      BackendApi.setMonthlyBudget(state.activeUserId, budget.monthlyLimit).catch(() => {});
+      showToast('Budget updated', `Monthly budget set to ${formatRs(budget.monthlyLimit)} (${period} · ${paymentMethod}).`, 'mint');
+      closeExpenseModal();
+      renderAll();
+    });
+
     // Reports Save buttons
     document.getElementById('btn-save-monthly-report').addEventListener('click', () => {
       const rep = reportManager.saveReport('monthly');
+      BackendApi.getMonthlyReport(state.activeUserId).then(apiRes => {
+        if (apiRes && apiRes.ok && apiRes.report) {
+          rep.backendReportText = apiRes.report;
+          db.save();
+        }
+      }).catch(() => {});
       renderSavedReports();
       showToast('Monthly report saved', `${rep.title} (${formatRs(rep.totalAmount)}) saved.`, 'mint');
     });
@@ -1259,13 +1435,57 @@
     document.getElementById('report-modal-download').addEventListener('click', () => {
       const report = reportManager.getSavedReports().find(r => r.id === state.activeReportId);
       if (!report) return;
-      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `billevo-${report.type}-report.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const rows = (report.items || []).map(item => `
+        <tr>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${formatRs(item.amount)}</td>
+          <td>${escapeHtml(item.dueDate)}</td>
+          <td>${escapeHtml(item.status)}</td>
+        </tr>
+      `).join('');
+
+      const printWin = window.open('', '_blank', 'width=800,height=650');
+      if (!printWin) {
+        showToast('Popup blocked', 'Please allow popups to download/print the PDF report.', 'amber');
+        return;
+      }
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>${escapeHtml(report.title)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 32px; color: #161030; }
+            h1 { margin: 0 0 6px; color: #4C1D95; }
+            .meta { color: #666; margin-bottom: 24px; font-size: 13px; }
+            .summary { display: flex; gap: 16px; margin-bottom: 24px; }
+            .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; flex: 1; }
+            .card span { display: block; font-size: 12px; color: #666; }
+            .card strong { font-size: 18px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+            th, td { border-bottom: 1px solid #e5e7eb; text-align: left; padding: 10px 8px; font-size: 14px; }
+            th { background: #f3f0ff; color: #4C1D95; }
+          </style>
+        </head>
+        <body>
+          <h1>Billevo — ${escapeHtml(report.title)}</h1>
+          <div class="meta">Period: ${escapeHtml(report.period)} &middot; Generated: ${escapeHtml(report.createdAt)}</div>
+          <div class="summary">
+            <div class="card"><span>Total Amount</span><strong>${formatRs(report.totalAmount)}</strong></div>
+            <div class="card"><span>Budget Limit</span><strong>${formatRs(report.budgetLimit)}</strong></div>
+            <div class="card"><span>Paid / Unpaid</span><strong>${report.paidCount} / ${report.unpaidCount}</strong></div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Service</th><th>Amount</th><th>Due Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="4">No items in this report.</td></tr>'}</tbody>
+          </table>
+          <script>window.onload = () => { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
     });
 
     // Home Contact Us Form
@@ -1307,6 +1527,8 @@
     } else {
       enterApp({ showTourIfNeeded: !user.onboarded });
     }
+
+    syncFromBackend();
   }
 
   document.addEventListener('DOMContentLoaded', init);

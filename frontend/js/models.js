@@ -8,8 +8,8 @@
  * - Reports: ReportManager
  */
 
-const STORAGE_KEY = 'billevo_db_v1';
-const REFERENCE_TODAY = '2026-11-27'; // Anchored to November 2026 demo timeline
+const STORAGE_KEY = 'billevo_db_v2';
+const REFERENCE_TODAY = getLocalTodayISO(); // Anchored to current real date
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -80,6 +80,8 @@ class User {
 class Subscription {
   constructor({
     id,
+    dbSubscriptionId = null,
+    dbBillId = null,
     name,
     amount,
     cycle = 'Monthly',
@@ -89,6 +91,8 @@ class Subscription {
     manualStatus = 'auto'
   }) {
     this.id = id;
+    this.dbSubscriptionId = dbSubscriptionId;
+    this.dbBillId = dbBillId;
     this.name = name;
     this.amount = Number(amount);
     this.cycle = cycle;
@@ -102,41 +106,28 @@ class Subscription {
 class Bill {
   constructor(subscription) {
     this.id = subscription.id;
+    this.dbSubscriptionId = subscription.dbSubscriptionId || null;
+    this.dbBillId = subscription.dbBillId || null;
     this.name = subscription.name;
     this.amount = subscription.amount;
     this.cycle = subscription.cycle;
     this.dueDate = subscription.dueDate;
-    this.paid = subscription.paid;
-    this.paidDate = subscription.paidDate;
+    this.paid = Boolean(subscription.paid);
+    this.paidDate = subscription.paidDate || null;
     this.manualStatus = subscription.manualStatus || 'auto';
   }
 
   getDaysUntil() {
-    if (this.dueDate === getLocalTodayISO()) return 0;
-    return diffDays(REFERENCE_TODAY, this.dueDate);
+    return diffDays(getLocalTodayISO(), this.dueDate);
   }
 
   getStatus() {
     if (this.paid) {
-      return { key: 'paid', label: 'Paid', pillClass: 'pill-mint' };
-    }
-    if (this.manualStatus && this.manualStatus !== 'auto') {
-      if (this.manualStatus === 'overdue') {
-        return { key: 'overdue', label: 'Overdue', pillClass: 'pill-red' };
-      }
-      if (this.manualStatus === 'due_today') {
-        return { key: 'due_today', label: 'Due today', pillClass: 'pill-amber' };
-      }
-      if (this.manualStatus === 'due_soon') {
-        return { key: 'due_soon', label: 'Due soon', pillClass: 'pill-amber' };
-      }
-      if (this.manualStatus === 'upcoming') {
-        return { key: 'upcoming', label: 'Upcoming', pillClass: 'pill-violet' };
-      }
+      return { key: 'paid', label: 'Paid', pillClass: 'pill-violet' };
     }
     const days = this.getDaysUntil();
     if (days < 0) {
-      return { key: 'overdue', label: 'Overdue', pillClass: 'pill-red' };
+      return { key: 'overdue', label: 'Overdue', pillClass: 'pill-amber' };
     }
     if (days === 0) {
       return { key: 'due_today', label: 'Due today', pillClass: 'pill-amber' };
@@ -194,8 +185,9 @@ class Reminder {
 }
 
 class Budget {
-  constructor(monthlyLimit = 3000) {
-    this.monthlyLimit = Number(monthlyLimit) || 3000;
+  constructor(monthlyLimit = 0) {
+    const parsed = Number(monthlyLimit);
+    this.monthlyLimit = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   }
 }
 
@@ -206,72 +198,20 @@ class Budget {
 class Database {
   static createSeedData() {
     return {
-      theme: 'dark',
+      theme: 'light',
       session: {
         loggedIn: false,
         pendingVerificationEmail: '',
         pendingVerificationPurpose: 'AccountVerification',
-        currentUserId: 'usr_abbass'
+        currentUserId: null,
+        dbUserId: null
       },
-      users: [
-        {
-          id: 'usr_abbass',
-          name: 'Abbass',
-          email: 'abbass@example.com',
-          password: 'password123',
-          verified: false,
-          accountVerified: true,
-          onboarded: false
-        }
-      ],
-      budgetLimit: 3000,
-      subscriptions: [
-        {
-          id: 'sub_yt',
-          name: 'YouTube Premium',
-          amount: 479,
-          cycle: 'Monthly',
-          dueDate: '2026-11-25',
-          paid: true,
-          paidDate: '2026-11-25',
-          manualStatus: 'auto'
-        },
-        {
-          id: 'sub_netflix',
-          name: 'Netflix',
-          amount: 1500,
-          cycle: 'Monthly',
-          dueDate: '2026-11-29',
-          paid: false,
-          paidDate: null,
-          manualStatus: 'auto'
-        },
-        {
-          id: 'sub_spotify',
-          name: 'Spotify',
-          amount: 500,
-          cycle: 'Monthly',
-          dueDate: '2026-12-02',
-          paid: false,
-          paidDate: null,
-          manualStatus: 'auto'
-        }
-      ],
-      payments: [
-        {
-          id: 'pay_1',
-          billId: 'sub_yt',
-          amount: 479,
-          paidAt: '2026-11-25'
-        }
-      ],
-      historyMonths: [
-        { key: 'Jun', label: 'Jun 2026', total: 1980 },
-        { key: 'Jul', label: 'Jul 2026', total: 2140 },
-        { key: 'Aug', label: 'Aug 2026', total: 2280 },
-        { key: 'Sep', label: 'Sep 2026', total: 2210 },
-        { key: 'Oct', label: 'Oct 2026', total: 2400 }
-      ],
+      users: [],
+      budgetLimit: 0,
+      subscriptions: [],
+      expenses: [],
+      payments: [],
+      historyMonths: [],
       savedReports: []
     };
   }
@@ -285,10 +225,24 @@ class Database {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         const seed = Database.createSeedData();
+        seed.unpaidDefaultMigrated = true;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
         return seed;
       }
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      if (!parsed.unpaidDefaultMigrated) {
+        if (Array.isArray(parsed.subscriptions)) {
+          parsed.subscriptions = parsed.subscriptions.map(s => ({
+            ...s,
+            paid: false,
+            paidDate: null,
+            manualStatus: 'auto'
+          }));
+        }
+        parsed.unpaidDefaultMigrated = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      }
+      return parsed;
     } catch {
       return Database.createSeedData();
     }
@@ -477,6 +431,97 @@ function getApiBaseUrl() {
     return '';
   }
   return 'http://localhost:5000';
+}
+
+// Connects frontend to backend APIs (Auth, Subscriptions, Bills, Expenses, Reports) using fetch()
+class BackendApi {
+  static async login(email, password) {
+    const res = await fetch(`${getApiBaseUrl()}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    return res.json();
+  }
+
+  static async signup(name, email, password) {
+    const res = await fetch(`${getApiBaseUrl()}/api/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password })
+    });
+    return res.json();
+  }
+
+  static async getSubscriptions(userId) {
+    const res = await fetch(`${getApiBaseUrl()}/api/subscriptions/user/${userId}`);
+    return res.json();
+  }
+
+  static async createSubscription(subscription) {
+    const res = await fetch(`${getApiBaseUrl()}/api/subscriptions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(subscription)
+    });
+    return res.json();
+  }
+
+  static async updateSubscription(subscriptionId, subscription) {
+    const res = await fetch(`${getApiBaseUrl()}/api/subscriptions/${subscriptionId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(subscription)
+    });
+    return res.json();
+  }
+
+  static async deleteSubscription(subscriptionId, userId = 1) {
+    const res = await fetch(`${getApiBaseUrl()}/api/subscriptions/${subscriptionId}?userId=${userId}`, {
+      method: 'DELETE'
+    });
+    return res.json();
+  }
+
+  static async getBills(userId) {
+    const res = await fetch(`${getApiBaseUrl()}/api/bills/user/${userId}`);
+    return res.json();
+  }
+
+  static async createBill(bill) {
+    const res = await fetch(`${getApiBaseUrl()}/api/bills`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bill)
+    });
+    return res.json();
+  }
+
+  static async payBill(billId) {
+    const res = await fetch(`${getApiBaseUrl()}/api/bills/${billId}/pay`, {
+      method: 'POST'
+    });
+    return res.json();
+  }
+
+  static async getExpenseSummary(userId) {
+    const res = await fetch(`${getApiBaseUrl()}/api/expenses/summary/${userId}`);
+    return res.json();
+  }
+
+  static async setMonthlyBudget(userId, monthlySpendingLimit) {
+    const res = await fetch(`${getApiBaseUrl()}/api/expenses/budget`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, monthlySpendingLimit })
+    });
+    return res.json();
+  }
+
+  static async getMonthlyReport(userId) {
+    const res = await fetch(`${getApiBaseUrl()}/api/reports/monthly/${userId}`);
+    return res.json();
+  }
 }
 
 class EmailVerification {
@@ -699,17 +744,56 @@ class BillManager {
 class ExpenseManager {
   constructor(db) {
     this.db = db;
+    if (!Array.isArray(this.db.data.expenses)) {
+      this.db.data.expenses = [];
+    }
   }
 
   getBudget() {
     return new Budget(this.db.data.budgetLimit);
   }
 
-  setBudgetLimit(limit) {
-    const parsed = Math.max(500, Math.min(100000, Number(limit) || 3000));
-    this.db.data.budgetLimit = parsed;
+  setBudgetLimit(limit, { period = 'Monthly', paymentMethod = 'Cash' } = {}) {
+    const raw = Math.max(1, Number(limit) || 3000);
+    const parsed = period === 'Yearly' ? Math.round(raw / 12) : Math.round(raw);
+    this.db.data.budgetLimit = Math.max(1, parsed);
+    this.db.data.budgetPeriod = period;
+    this.db.data.budgetPaymentMethod = paymentMethod;
     this.db.save();
-    return new Budget(parsed);
+    return new Budget(this.db.data.budgetLimit);
+  }
+
+  getExpenses() {
+    return Array.isArray(this.db.data.expenses) ? this.db.data.expenses : [];
+  }
+
+  addExpense({ amount, period, paymentMethod }) {
+    if (!Array.isArray(this.db.data.expenses)) {
+      this.db.data.expenses = [];
+    }
+    const cleanAmount = Math.max(1, Number(amount) || 0);
+    const expense = {
+      id: 'exp_' + Date.now(),
+      amount: cleanAmount,
+      period: period === 'Yearly' ? 'Yearly' : 'Monthly',
+      paymentMethod: (paymentMethod || 'Cash').trim(),
+      createdAt: new Date().toISOString().slice(0, 10)
+    };
+    this.db.data.expenses.unshift(expense);
+    this.db.save();
+    return expense;
+  }
+
+  deleteExpense(id) {
+    if (!Array.isArray(this.db.data.expenses)) return;
+    this.db.data.expenses = this.db.data.expenses.filter(e => e.id !== id);
+    this.db.save();
+  }
+
+  getMonthlyExpenseEquivalent(expense) {
+    return expense.period === 'Yearly'
+      ? Math.round(expense.amount / 12)
+      : expense.amount;
   }
 
   getMonthlySummary() {
@@ -746,13 +830,16 @@ class ExpenseManager {
 
   getMonthlySeries() {
     const summary = this.getMonthlySummary();
-    const history = this.db.data.historyMonths.map(m => ({
+    const history = (this.db.data.historyMonths || []).map(m => ({
       ...m,
       isCurrent: false
     }));
+    const now = new Date();
+    const curKey = MONTH_NAMES[now.getMonth()];
+    const curLabel = `${curKey} ${now.getFullYear()}`;
     history.push({
-      key: 'Nov',
-      label: 'Nov 2026',
+      key: curKey,
+      label: curLabel,
       total: summary.totalThisMonth,
       isCurrent: true
     });

@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0F0B21">
+  <meta name="theme-color" content="#F7F8FA">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Billevo — Subscription &amp; Bill Management</title>
   <meta name="description" content="Keep subscriptions, due dates, budget and reports in one place. Billevo reminds you before every due date.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%237C3AED'/><stop offset='100%25' stop-color='%2300F5D4'/></linearGradient></defs><rect width='36' height='36' rx='10' fill='%230F0B21'/><path d='M10 9h9a5 5 0 0 1 0 9H10V9zm0 9h10a5 5 0 0 1 0 9H10v-9z' fill='url(%23g)'/><circle cx='27' cy='9' r='3' fill='%2300F5D4'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%232563EB'/><stop offset='100%25' stop-color='%230D9488'/></linearGradient></defs><rect width='36' height='36' rx='10' fill='%230F172A'/><path d='M10 9h9a5 5 0 0 1 0 9H10V9zm0 9h10a5 5 0 0 1 0 9H10v-9z' fill='url(%23g)'/><circle cx='27' cy='9' r='3' fill='%232DD4BF'/></svg>">
 
-  <!-- Google Fonts: Space Grotesk (headings) & Inter (body) -->
+  <!-- Google Fonts: Plus Jakarta Sans (headings) & DM Sans (body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/style.css">
@@ -44,19 +44,19 @@
           <svg class="brand-logo-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="authBrandBg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#1E1348"/>
-                <stop offset="100%" stop-color="#4C1D95"/>
+                <stop offset="0%" stop-color="#0F172A"/>
+                <stop offset="100%" stop-color="#1E3A8A"/>
               </linearGradient>
               <linearGradient id="authBrandAccent" x1="10" y1="8" x2="31" y2="32" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#A78BFA"/>
-                <stop offset="52%" stop-color="#7C3AED"/>
-                <stop offset="100%" stop-color="#00F5D4"/>
+                <stop offset="0%" stop-color="#60A5FA"/>
+                <stop offset="52%" stop-color="#2563EB"/>
+                <stop offset="100%" stop-color="#14B8A6"/>
               </linearGradient>
             </defs>
-            <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#authBrandBg)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#authBrandBg)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
             <path d="M12 10.5H20.5C23.54 10.5 26 12.63 26 15.25C26 17.28 24.53 19.01 22.46 19.69C25.1 20.29 27 22.36 27 24.85C27 27.97 24.2 30.5 20.75 30.5H12V10.5Z" fill="url(#authBrandAccent)"/>
-            <path d="M16.2 14.3V18.1H20C21.2 18.1 22.1 17.25 22.1 16.2C22.1 15.15 21.2 14.3 20 14.3H16.2ZM16.2 21.8V26.7H20.5C21.9 26.7 22.9 25.65 22.9 24.25C22.9 22.85 21.9 21.8 20.5 21.8H16.2Z" fill="#0F0B21"/>
-            <circle cx="30" cy="10" r="3.2" fill="#00F5D4"/>
+            <path d="M16.2 14.3V18.1H20C21.2 18.1 22.1 17.25 22.1 16.2C22.1 15.15 21.2 14.3 20 14.3H16.2ZM16.2 21.8V26.7H20.5C21.9 26.7 22.9 25.65 22.9 24.25C22.9 22.85 21.9 21.8 20.5 21.8H16.2Z" fill="#0F172A"/>
+            <circle cx="30" cy="10" r="3.2" fill="#2DD4BF"/>
           </svg>
           <span><span class="brand-bill">Bill</span><span class="brand-evo">evo</span></span>
         </div>
@@ -101,12 +101,12 @@
           <form id="form-signup" class="auth-form" novalidate>
             <div class="form-field">
               <label for="signup-name" class="field-label">FULL NAME</label>
-              <input type="text" id="signup-name" class="field-input" placeholder="Abbass Ali" required>
+              <input type="text" id="signup-name" class="field-input" placeholder="Your full name" required>
             </div>
 
             <div class="form-field">
               <label for="signup-email" class="field-label">EMAIL</label>
-              <input type="email" id="signup-email" class="field-input" placeholder="abbass@example.com" required>
+              <input type="email" id="signup-email" class="field-input" placeholder="you@example.com" required>
             </div>
 
             <div class="form-field">
@@ -185,7 +185,7 @@
       <h2 class="verify-title" id="verify-title">Verify your email</h2>
       <p class="verify-subtitle">
         <span id="verify-subtitle-action">We sent a 6-digit code to</span><br>
-        <strong id="verify-target-email" class="verify-email-highlight">abbass@example.com</strong>
+        <strong id="verify-target-email" class="verify-email-highlight">—</strong>
       </p>
 
       <form id="form-verify" novalidate>
@@ -252,19 +252,19 @@
             <svg class="brand-logo-mark brand-logo-mark-sm" viewBox="0 0 40 40" fill="none" aria-hidden="true">
               <defs>
                 <linearGradient id="navBrandBg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#1E1348"/>
-                  <stop offset="100%" stop-color="#4C1D95"/>
+                  <stop offset="0%" stop-color="#0F172A"/>
+                  <stop offset="100%" stop-color="#1E3A8A"/>
                 </linearGradient>
                 <linearGradient id="navBrandAccent" x1="10" y1="8" x2="31" y2="32" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#A78BFA"/>
-                  <stop offset="52%" stop-color="#7C3AED"/>
-                  <stop offset="100%" stop-color="#00F5D4"/>
+                  <stop offset="0%" stop-color="#60A5FA"/>
+                  <stop offset="52%" stop-color="#2563EB"/>
+                  <stop offset="100%" stop-color="#14B8A6"/>
                 </linearGradient>
               </defs>
-              <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#navBrandBg)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+              <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#navBrandBg)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
               <path d="M12 10.5H20.5C23.54 10.5 26 12.63 26 15.25C26 17.28 24.53 19.01 22.46 19.69C25.1 20.29 27 22.36 27 24.85C27 27.97 24.2 30.5 20.75 30.5H12V10.5Z" fill="url(#navBrandAccent)"/>
-              <path d="M16.2 14.3V18.1H20C21.2 18.1 22.1 17.25 22.1 16.2C22.1 15.15 21.2 14.3 20 14.3H16.2ZM16.2 21.8V26.7H20.5C21.9 26.7 22.9 25.65 22.9 24.25C22.9 22.85 21.9 21.8 20.5 21.8H16.2Z" fill="#0F0B21"/>
-              <circle cx="30" cy="10" r="3.2" fill="#00F5D4"/>
+              <path d="M16.2 14.3V18.1H20C21.2 18.1 22.1 17.25 22.1 16.2C22.1 15.15 21.2 14.3 20 14.3H16.2ZM16.2 21.8V26.7H20.5C21.9 26.7 22.9 25.65 22.9 24.25C22.9 22.85 21.9 21.8 20.5 21.8H16.2Z" fill="#0F172A"/>
+              <circle cx="30" cy="10" r="3.2" fill="#2DD4BF"/>
             </svg>
             <span><span class="brand-bill">Bill</span><span class="brand-evo">evo</span></span>
           </a>
@@ -294,8 +294,8 @@
 
             <div class="user-dropdown hidden" id="user-dropdown" role="menu">
               <div class="user-dropdown-header">
-                <div class="user-dropdown-name" id="dropdown-user-name">Abbass</div>
-                <div class="user-dropdown-email" id="dropdown-user-email">abbass@example.com</div>
+                <div class="user-dropdown-name" id="dropdown-user-name">User</div>
+                <div class="user-dropdown-email" id="dropdown-user-email">—</div>
               </div>
               <div class="user-dropdown-divider"></div>
               <button type="button" class="user-dropdown-item text-red" id="btn-logout" role="menuitem">Log out</button>
@@ -497,11 +497,11 @@
                 <div class="form-grid-2">
                   <div class="form-field">
                     <label for="contact-name" class="field-label">YOUR NAME</label>
-                    <input type="text" id="contact-name" class="field-input" placeholder="Abbass Ali" required>
+                    <input type="text" id="contact-name" class="field-input" placeholder="Your full name" required>
                   </div>
                   <div class="form-field">
                     <label for="contact-email" class="field-label">EMAIL</label>
-                    <input type="email" id="contact-email" class="field-input" placeholder="abbass@example.com" required>
+                    <input type="email" id="contact-email" class="field-input" placeholder="you@example.com" required>
                   </div>
                 </div>
                 <div class="form-field">
@@ -541,7 +541,7 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value" id="dash-kpi-unpaid">2</div>
+            <div class="kpi-value" id="dash-kpi-unpaid">0</div>
             <span class="kpi-sub-note">Pending this cycle</span>
           </div>
           <div class="kpi-card kpi-card-enhanced kpi-accent-mint glass-card">
@@ -554,7 +554,7 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value text-amber" id="dash-kpi-left">Rs. 521</div>
+            <div class="kpi-value text-amber" id="dash-kpi-left">Rs. 0</div>
             <span class="kpi-sub-note">Remaining monthly limit</span>
           </div>
           <div class="kpi-card kpi-card-enhanced kpi-accent-violet glass-card">
@@ -569,7 +569,7 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value" id="dash-kpi-next">29 Nov</div>
+            <div class="kpi-value" id="dash-kpi-next">—</div>
             <span class="kpi-sub-note">Upcoming payment date</span>
           </div>
         </div>
@@ -658,11 +658,20 @@
 
         <div class="glass-card panel-card">
           <div class="panel-header">
-            <h2 class="panel-title">This month</h2>
-            <div class="segmented-tabs" data-filter-group="bills">
-              <button type="button" class="seg-tab active" data-filter="all">All</button>
-              <button type="button" class="seg-tab" data-filter="unpaid">Unpaid</button>
-              <button type="button" class="seg-tab" data-filter="paid">Paid</button>
+            <h2 class="panel-title">All bills</h2>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <input type="search" id="bills-search-input" class="field-input" placeholder="Search bills..." aria-label="Search bills" style="width: 190px; padding: 7px 12px; font-size: 0.88rem;">
+              <select id="bills-cycle-filter" class="field-input" aria-label="Filter by billing cycle" style="width: auto; padding: 7px 12px; font-size: 0.88rem;">
+                <option value="all">All Cycles</option>
+                <option value="Monthly">Monthly</option>
+                <option value="Yearly">Yearly</option>
+                <option value="Weekly">Weekly</option>
+              </select>
+              <div class="segmented-tabs" data-filter-group="bills">
+                <button type="button" class="seg-tab active" data-filter="all">All</button>
+                <button type="button" class="seg-tab" data-filter="unpaid">Unpaid</button>
+                <button type="button" class="seg-tab" data-filter="paid">Paid</button>
+              </div>
             </div>
           </div>
 
@@ -690,27 +699,28 @@
         <div class="page-header-row">
           <div>
             <h1 class="page-title">Expenses &amp; budget</h1>
-            <p class="page-subtitle">November 2026</p>
+            <p class="page-subtitle">Track where your money goes and stay on top of your budget.</p>
           </div>
+          <button type="button" class="btn btn-mint" id="exp-btn-add-expense">+ Add expense</button>
         </div>
 
         <!-- 4 KPI Cards -->
         <div class="kpi-grid">
           <div class="kpi-card glass-card">
             <span class="kpi-label">Total this month</span>
-            <div class="kpi-value text-mint" id="exp-kpi-total">Rs. 2,479</div>
+            <div class="kpi-value text-mint" id="exp-kpi-total">Rs. 0</div>
           </div>
           <div class="kpi-card glass-card">
             <span class="kpi-label">Unpaid bills</span>
-            <div class="kpi-value" id="exp-kpi-unpaid">2</div>
+            <div class="kpi-value" id="exp-kpi-unpaid">0</div>
           </div>
           <div class="kpi-card glass-card">
             <span class="kpi-label">Budget left</span>
-            <div class="kpi-value text-amber" id="exp-kpi-left">Rs. 521</div>
+            <div class="kpi-value text-amber" id="exp-kpi-left">Rs. 0</div>
           </div>
           <div class="kpi-card glass-card">
             <span class="kpi-label">Next due</span>
-            <div class="kpi-value" id="exp-kpi-next">29 Nov</div>
+            <div class="kpi-value" id="exp-kpi-next">—</div>
           </div>
         </div>
 
@@ -733,20 +743,15 @@
 
             <div class="budget-widget" data-budget-widget="expenses">
               <div class="budget-top-row">
-                <span class="budget-ratio" id="exp-budget-ratio">Rs. 2,479 of Rs. 3,000</span>
-                <strong class="budget-percent" id="exp-budget-pct">83%</strong>
+                <span class="budget-ratio" id="exp-budget-ratio">Rs. 0 of Rs. 0</span>
+                <strong class="budget-percent" id="exp-budget-pct">0%</strong>
               </div>
               <div class="progress-track">
-                <div class="progress-fill fill-amber" id="exp-budget-bar" style="width: 83%;"></div>
+                <div class="progress-fill fill-mint" id="exp-budget-bar" style="width: 0%;"></div>
               </div>
-              <p class="budget-status-text text-amber" id="exp-budget-status">
-                You have used 83% of your monthly budget.
+              <p class="budget-status-text text-mint" id="exp-budget-status">
+                You have used 0% of your monthly budget.
               </p>
-
-              <div class="budget-input-row">
-                <input type="number" min="500" max="100000" step="100" value="3000" class="field-input budget-number-input" id="exp-budget-input" aria-label="Monthly budget amount">
-                <span class="budget-unit-label">Rs. per month</span>
-              </div>
             </div>
           </div>
         </div>
@@ -757,7 +762,7 @@
         <div class="page-header-row">
           <div>
             <h1 class="page-title">Reports</h1>
-            <p class="page-subtitle">Monthly spending. June to October figures are sample history.</p>
+            <p class="page-subtitle">Monthly spending based on your subscriptions and bills.</p>
           </div>
         </div>
 
@@ -846,28 +851,59 @@
           </div>
         </div>
 
-        <div class="form-grid-2">
-          <div class="form-field">
-            <label for="sub-due-date" class="field-label">DUE DATE</label>
-            <input type="date" id="sub-due-date" class="field-input" required>
-          </div>
-
-          <div class="form-field">
-            <label for="sub-status" class="field-label">STATUS</label>
-            <select id="sub-status" class="field-input">
-              <option value="auto">Auto (based on due date)</option>
-              <option value="upcoming">Upcoming</option>
-              <option value="due_soon">Due soon</option>
-              <option value="due_today">Due today</option>
-              <option value="overdue">Overdue</option>
-              <option value="paid">Paid</option>
-            </select>
-          </div>
+        <div class="form-field">
+          <label for="sub-due-date" class="field-label">DUE DATE (DEFAULT REMINDER: 12:00 PM)</label>
+          <input type="date" id="sub-due-date" class="field-input" required>
         </div>
 
         <div class="modal-footer-actions">
           <button type="button" class="btn btn-outline" id="sub-modal-cancel">Cancel</button>
           <button type="submit" class="btn btn-mint" id="sub-modal-submit">Save subscription</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: ADD EXPENSE
+       ===================================================================== -->
+  <div id="exp-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exp-modal-title">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="exp-modal-title">Add expense</h2>
+        <button type="button" class="modal-close-btn" id="exp-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="form-expense" class="modal-form" novalidate>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="exp-amount" class="field-label">BUDGET / AMOUNT (RS.)</label>
+            <input type="number" id="exp-amount" class="field-input" min="1" step="1" placeholder="2500" required>
+          </div>
+
+          <div class="form-field">
+            <label for="exp-period" class="field-label">TIME / PERIOD</label>
+            <select id="exp-period" class="field-input">
+              <option value="Monthly">Monthly</option>
+              <option value="Yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="exp-payment-method" class="field-label">PAYMENT METHOD</label>
+          <select id="exp-payment-method" class="field-input">
+            <option value="Cash">Cash</option>
+            <option value="Debit / Credit Card">Debit / Credit Card</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="JazzCash / Easypaisa">JazzCash / Easypaisa</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-outline" id="exp-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-mint" id="exp-modal-submit">Save expense</button>
         </div>
       </form>
     </div>
@@ -884,7 +920,7 @@
       </div>
       <div id="report-modal-body" class="report-modal-body"></div>
       <div class="modal-footer-actions">
-        <button type="button" class="btn btn-outline" id="report-modal-download">Download JSON</button>
+        <button type="button" class="btn btn-outline" id="report-modal-download">Download PDF</button>
         <button type="button" class="btn btn-violet" id="report-modal-done">Close</button>
       </div>
     </div>
@@ -894,8 +930,8 @@
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Scripts -->
-  <script src="js/models.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/models.js?v=20261221_5"></script>
+  <script src="js/charts.js?v=20261221_5"></script>
+  <script src="js/app.js?v=20261221_5"></script>
 </body>
 </html>

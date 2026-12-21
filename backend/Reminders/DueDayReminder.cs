@@ -40,7 +40,7 @@ public class DueDayReminder : Reminder
             INNER JOIN Users u ON b.user_id = u.user_id
             WHERE r.is_sent = 0
               AND r.type = 'due date'
-              AND b.status = 'Unpaid'
+              AND b.status <> 'Paid'
               AND CAST(r.reminder_date AS DATE) <= CAST(GETDATE() AS DATE);";
 
         await using (var cmd = new SqlCommand(selectQuery, connection))

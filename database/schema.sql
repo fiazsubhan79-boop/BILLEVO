@@ -15,7 +15,7 @@ CREATE TABLE OTP (
     expiry_time DATETIME NOT NULL,
     used_status BIT NOT NULL DEFAULT 0,
     purpose NVARCHAR(50) NOT NULL,
-    CONSTRAINT FK_OTP_Users FOREIGN KEY (user_id)
+    CONSTRAINT FK_OTP FOREIGN KEY (user_id)
         REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
@@ -70,3 +70,12 @@ CREATE TABLE Reminders (
     CONSTRAINT FK_Reminders_Bills FOREIGN KEY (bill_id)
         REFERENCES Bills(bill_id) ON DELETE CASCADE
 );
+
+USE Billevo;
+
+SELECT TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE';
+
+--1
+select * from Users;

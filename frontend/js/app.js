@@ -47,8 +47,34 @@
     activeUserId: db.data.session.dbUserId || 1
   };
 
+  async function resolveActiveUserId() {
+    const currentUser = auth.getCurrentUser();
+    if (currentUser && currentUser.email) {
+      try {
+        let res = await BackendApi.getUserByEmail(currentUser.email);
+        if (!res || !res.ok || !res.user || !res.user.userId) {
+          res = await BackendApi.ensureUser({
+            name: currentUser.name || currentUser.email.split('@')[0],
+            email: currentUser.email,
+            password: currentUser.password || 'billevo123'
+          });
+        }
+        if (res && res.ok && res.user && res.user.userId) {
+          db.data.session.dbUserId = res.user.userId;
+          state.activeUserId = res.user.userId;
+          db.save();
+          return state.activeUserId;
+        }
+      } catch {
+        // Ignore when offline
+      }
+    }
+    return db.data.session.dbUserId || state.activeUserId;
+  }
+
   async function syncFromBackend() {
     try {
+      await resolveActiveUserId();
       const [subsRes, billsRes, expRes] = await Promise.all([
         BackendApi.getSubscriptions(state.activeUserId),
         BackendApi.getBills(state.activeUserId),
@@ -415,14 +441,14 @@
 
   function renderBudgetWidgets() {
     const summary = expenseManager.getMonthlySummary();
-    const pct = summary.percentUsed;
-    const widthPct = Math.min(100, Math.max(0, pct));
+    const pct = Math.min(100, Math.max(0, summary.percentUsed));
+    const widthPct = pct;
 
-    const tone = pct > 100 ? 'red' : pct >= 75 ? 'amber' : 'mint';
+    const tone = pct >= 100 ? 'red' : pct >= 75 ? 'amber' : 'mint';
     const fillClass = `fill-${tone}`;
     const textClass = `text-${tone}`;
-    const statusMessage = pct > 100
-      ? `You are ${pct - 100}% over your monthly budget.`
+    const statusMessage = pct >= 100
+      ? 'You have used 100% of your monthly budget. No budget left.'
       : `You have used ${pct}% of your monthly budget.`;
 
     [
@@ -833,6 +859,18 @@
 
     overlay.classList.remove('hidden');
     nameInput.focus();
+  }
+
+  function showBudgetAlertModal(message) {
+    const overlay = document.getElementById('budget-alert-overlay');
+    const msgEl = document.getElementById('budget-alert-message');
+    if (msgEl) msgEl.textContent = message;
+    if (overlay) overlay.classList.remove('hidden');
+  }
+
+  function closeBudgetAlertModal() {
+    const overlay = document.getElementById('budget-alert-overlay');
+    if (overlay) overlay.classList.add('hidden');
   }
 
   function closeSubscriptionModal() {
@@ -1329,6 +1367,16 @@
       if (e.target.id === 'sub-modal-overlay') closeSubscriptionModal();
     });
 
+    // Centered Budget Alert Modal controls
+    const budgetAlertOk = document.getElementById('budget-alert-ok');
+    if (budgetAlertOk) budgetAlertOk.addEventListener('click', closeBudgetAlertModal);
+    const budgetAlertOverlay = document.getElementById('budget-alert-overlay');
+    if (budgetAlertOverlay) {
+      budgetAlertOverlay.addEventListener('click', e => {
+        if (e.target.id === 'budget-alert-overlay') closeBudgetAlertModal();
+      });
+    }
+
     document.getElementById('form-subscription').addEventListener('submit', e => {
       e.preventDefault();
       const editId = document.getElementById('sub-edit-id').value;
@@ -1342,6 +1390,20 @@
       if (!name || !amount || amount <= 0 || !dueDate) {
         showToast('Invalid details', 'Please fill in service name, amount and due date.', 'amber');
         return;
+      }
+
+      // Check monthly budget before adding or increasing a subscription
+      const summary = expenseManager.getMonthlySummary();
+      if (summary.budgetLimit > 0) {
+        const previousAmount = existingBill ? existingBill.amount : 0;
+        const projectedTotal = summary.totalThisMonth - previousAmount + amount;
+        if (projectedTotal > summary.budgetLimit) {
+          const available = Math.max(0, summary.budgetLimit - (summary.totalThisMonth - previousAmount));
+          showBudgetAlertModal(
+            `Not enough budget! You need ${formatRs(amount)} for ${name}, but only ${formatRs(available)} is left out of your ${formatRs(summary.budgetLimit)} monthly budget.`
+          );
+          return;
+        }
       }
 
       if (editId) {
@@ -1360,14 +1422,16 @@
       } else {
         const created = subManager.add({ name, amount, cycle, dueDate, manualStatus });
         state.selectedBillId = created.id;
-        BackendApi.createSubscription({
-          userId: state.activeUserId,
-          name,
-          amount,
-          billingCycle: cycle,
-          dueDate,
-          status: 'Active'
-        }).then(res => {
+        resolveActiveUserId().then(userId =>
+          BackendApi.createSubscription({
+            userId,
+            name,
+            amount,
+            billingCycle: cycle,
+            dueDate,
+            status: 'Active'
+          })
+        ).then(res => {
           if (res && res.ok) {
             const record = db.data.subscriptions.find(s => s.id === created.id);
             if (record) {
@@ -1375,6 +1439,8 @@
               record.dbBillId = res.billId;
               db.save();
             }
+          } else if (res && res.error) {
+            showToast('DB sync warning', res.error, 'amber');
           }
         }).catch(() => {});
         showToast('Subscription added', `${name} (${formatRs(amount)}) added.`, 'mint');

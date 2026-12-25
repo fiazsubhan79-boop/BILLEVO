@@ -435,6 +435,20 @@ function getApiBaseUrl() {
 
 // Connects frontend to backend APIs (Auth, Subscriptions, Bills, Expenses, Reports) using fetch()
 class BackendApi {
+  static async getUserByEmail(email) {
+    const res = await fetch(`${getApiBaseUrl()}/api/auth/by-email?email=${encodeURIComponent(email)}`);
+    return res.json();
+  }
+
+  static async ensureUser({ name, email, password }) {
+    const res = await fetch(`${getApiBaseUrl()}/api/auth/ensure-user`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password })
+    });
+    return res.json();
+  }
+
   static async login(email, password) {
     const res = await fetch(`${getApiBaseUrl()}/api/auth/login`, {
       method: 'POST',
@@ -801,9 +815,9 @@ class ExpenseManager {
     const totalThisMonth = subs.reduce((sum, s) => sum + s.amount, 0);
     const unpaidBills = subs.filter(s => !s.paid);
     const budget = this.getBudget();
-    const budgetLeft = budget.monthlyLimit - totalThisMonth;
+    const budgetLeft = Math.max(0, budget.monthlyLimit - totalThisMonth);
     const percentUsed = budget.monthlyLimit > 0
-      ? Math.round((totalThisMonth / budget.monthlyLimit) * 100)
+      ? Math.min(100, Math.max(0, Math.round((totalThisMonth / budget.monthlyLimit) * 100)))
       : 0;
     const nextUnpaid = [...unpaidBills].sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] || null;
 

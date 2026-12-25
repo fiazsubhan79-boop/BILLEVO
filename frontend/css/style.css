@@ -1,47 +1,48 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    Billevo Design System — Midnight Violet & Mint (Dark default + Light mode)
    ========================================================================== */
 
 :root {
-  /* Core Brand Tokens — Graphite, Royal Blue & Teal (Dark Mode) */
-  --bg-midnight: #0F1117;
-  --bg-card: #181B24;
-  --bg-card-inner: #12151D;
-  --bg-input: #10131B;
-  --bg-nav: rgba(15, 17, 23, 0.9);
+  /* Core Brand Tokens — Bold IT Monks Editorial Dark Glassmorphism */
+  --bg-midnight: #05050A;
+  --bg-card: rgba(255, 255, 255, 0.055);
+  --bg-card-inner: rgba(255, 255, 255, 0.04);
+  --bg-input: rgba(255, 255, 255, 0.05);
+  --bg-nav: rgba(5, 5, 10, 0.65);
 
-  --accent-violet: #2563EB;
-  --accent-violet-light: #3B82F6;
-  --accent-mint: #0D9488;
-  --accent-mint-text: #2DD4BF;
-  --accent-amber: #D97706;
-  --accent-red: #E11D48;
+  --accent-violet: #6366F1;
+  --accent-violet-light: #818CF8;
+  --accent-mint: #10B981;
+  --accent-mint-text: #34D399;
+  --accent-amber: #F59E0B;
+  --accent-red: #F43F5E;
 
-  --text-primary: #F3F4F6;
-  --text-secondary: #9CA3AF;
-  --text-muted: #6B7280;
+  --text-primary: #FFFFFF;
+  --text-secondary: #B4B4C7;
+  --text-muted: #7C7C93;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-violet: rgba(37, 99, 235, 0.4);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --border-violet: rgba(99, 102, 241, 0.55);
 
-  --track-bg: rgba(255, 255, 255, 0.08);
-  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.35);
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  --radius-sm: 8px;
+  --track-bg: rgba(255, 255, 255, 0.1);
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --glass-blur: blur(26px) saturate(185%);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
 
   --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Light Mode Tokens — Clean Fintech White & Royal Blue (Default) */
+/* Light Mode Tokens — Crisp Agency White & Slate (Glassmorphism) */
 html[data-theme="light"] {
-  --bg-midnight: #F7F8FA;
-  --bg-card: #FFFFFF;
-  --bg-card-inner: #F3F4F6;
-  --bg-input: #F9FAFB;
-  --bg-nav: rgba(255, 255, 255, 0.92);
+  --bg-midnight: #F6F7F9;
+  --bg-card: rgba(255, 255, 255, 0.72);
+  --bg-card-inner: rgba(244, 245, 248, 0.66);
+  --bg-input: rgba(255, 255, 255, 0.8);
+  --bg-nav: rgba(255, 255, 255, 0.78);
 
   --accent-violet: #2563EB;
   --accent-violet-light: #1D4ED8;
@@ -54,12 +55,12 @@ html[data-theme="light"] {
   --text-secondary: #4B5563;
   --text-muted: #6B7280;
 
-  --border-subtle: rgba(17, 24, 39, 0.08);
-  --border-strong: rgba(17, 24, 39, 0.16);
-  --border-violet: rgba(37, 99, 235, 0.28);
+  --border-subtle: rgba(17, 24, 39, 0.1);
+  --border-strong: rgba(17, 24, 39, 0.18);
+  --border-violet: rgba(37, 99, 235, 0.32);
 
-  --track-bg: rgba(17, 24, 39, 0.07);
-  --shadow-card: 0 4px 20px rgba(17, 24, 39, 0.05);
+  --track-bg: rgba(17, 24, 39, 0.08);
+  --shadow-card: 0 10px 32px rgba(17, 24, 39, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 /* Reset & Base */
@@ -76,6 +77,11 @@ html, body {
 body {
   font-family: var(--font-body);
   background-color: var(--bg-midnight);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 10% 10%, rgba(99, 102, 241, 0.36), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 90% 15%, rgba(16, 185, 129, 0.24), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 50% 95%, rgba(139, 92, 246, 0.26), transparent 62%);
+  background-attachment: fixed;
   color: var(--text-primary);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -85,9 +91,17 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+html[data-theme="light"] body {
+  background-image:
+    radial-gradient(ellipse 60% 50% at 10% 10%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 90% 15%, rgba(16, 185, 129, 0.14), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 50% 95%, rgba(139, 92, 246, 0.14), transparent 62%);
+}
+
 h1, h2, h3, h4, .brand-wordmark, .kpi-value, .next-bill-amount, .next-bill-name {
   font-family: var(--font-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
+  font-weight: 700;
 }
 
 .kpi-value, .data-table td, .budget-percent, .budget-ratio {
@@ -210,10 +224,16 @@ html[data-theme="light"] .glow-mint {
 /* Glass / Surface Cards */
 .glass-card {
   background: var(--bg-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--border-strong);
 }
 
 .highlight-violet {
@@ -221,35 +241,40 @@ html[data-theme="light"] .glow-mint {
   box-shadow: 0 0 42px rgba(37, 99, 235, 0.18), var(--shadow-card);
 }
 
-/* Buttons */
+/* Buttons — Refined Pill Agency Style */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  border-radius: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
   font-size: 0.9rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.16s ease, box-shadow 0.22s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
   white-space: nowrap;
 }
 
+.btn:hover {
+  transform: translateY(-1px);
+}
+
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(0);
 }
 
 .btn-lg {
-  padding: 13px 22px;
+  padding: 13px 26px;
   font-size: 0.95rem;
 }
 
 .btn-sm {
-  padding: 7px 14px;
+  padding: 7px 15px;
   font-size: 0.82rem;
-  border-radius: 9px;
+  border-radius: 999px;
 }
 
 .btn-full {
@@ -2019,6 +2044,8 @@ html[data-theme="light"] .pill-violet {
 
 .toast {
   background: var(--bg-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-strong);
   border-left: 4px solid var(--accent-mint);
   border-radius: 12px;

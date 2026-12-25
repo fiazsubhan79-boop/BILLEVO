@@ -28,21 +28,33 @@ public class TwoDayReminder : Reminder
         var names = new List<string>();
         var amounts = new List<decimal>();
         var dueDates = new List<DateTime>();
+        var subNames = new List<string>();
+        var billingCycles = new List<string>();
+        var statuses = new List<string>();
 
         // await using = automatically closes the SQL connection when this method finishes
         await using var connection = DbConnection.CreateConnection();
         await connection.OpenAsync();
 
-        // Step 1: Find all unpaid bills whose '2 days before' reminder is due today (or earlier) and not sent yet
+        // Step 1: Find all unpaid bills whose '2 days before' reminder is due today and not sent yet
         string selectQuery = @"
-            SELECT r.reminder_id, u.email, u.name, b.amount, b.due_date
+            SELECT
+                r.reminder_id,
+                u.email,
+                u.name,
+                b.amount,
+                b.due_date,
+                ISNULL(s.name, 'Subscription / Bill') AS sub_name,
+                ISNULL(s.billing_cycle, 'One-time') AS billing_cycle,
+                b.status
             FROM Reminders r
             INNER JOIN Bills b ON r.bill_id = b.bill_id
             INNER JOIN Users u ON b.user_id = u.user_id
+            LEFT JOIN Subscriptions s ON b.subscription_id = s.subscription_id
             WHERE r.is_sent = 0
               AND r.type = '2 days before'
               AND b.status <> 'Paid'
-              AND CAST(r.reminder_date AS DATE) <= CAST(GETDATE() AS DATE);";
+              AND CAST(r.reminder_date AS DATE) = CAST(GETDATE() AS DATE);";
 
         // Read all matching rows into our lists before closing the SqlDataReader
         await using (var cmd = new SqlCommand(selectQuery, connection))
@@ -55,14 +67,27 @@ public class TwoDayReminder : Reminder
                 names.Add(reader.GetString(2));
                 amounts.Add(reader.GetDecimal(3));
                 dueDates.Add(reader.GetDateTime(4));
+                subNames.Add(reader.GetString(5));
+                billingCycles.Add(reader.GetString(6));
+                statuses.Add(reader.GetString(7));
             }
         }
 
         // Step 2: Send a 2-day advance email for each reminder and mark it as sent (is_sent = 1)
         for (int i = 0; i < reminderIds.Count; i++)
         {
-            string subject = "BILLEVO Reminder: Your bill is due in 2 days!";
-            string body = $"Hi {names[i]},\n\nThis is a friendly reminder that your bill of {amounts[i]:F2} is due in 2 days ({dueDates[i]:yyyy-MM-dd}).\nPlease plan to pay it on time.\n\n— BILLEVO";
+            string subject = $"BILLEVO Reminder: {subNames[i]} is due in 2 days!";
+            string body =
+                $"Hi {names[i]},\n\n" +
+                $"This is a friendly reminder that your bill is due in 2 days.\n\n" +
+                $"Subscription Details:\n" +
+                $"- Service: {subNames[i]}\n" +
+                $"- Billing Cycle: {billingCycles[i]}\n" +
+                $"- Amount: Rs. {amounts[i]:N2}\n" +
+                $"- Due Date: {dueDates[i]:dd MMM yyyy} ({dueDates[i]:yyyy-MM-dd})\n" +
+                $"- Status: {statuses[i]}\n\n" +
+                $"Please pay it on time and mark it as paid in BILLEVO once completed.\n\n" +
+                $"— BILLEVO";
 
             // Send email using the inherited MailSender property
             await MailSender.SendEmailAsync(emails[i], subject, body);

@@ -27,8 +27,8 @@ public class SubscriptionManager
 
         const string query = @"
             INSERT INTO Subscriptions (user_id, name, amount, billing_cycle, due_date, status)
-            OUTPUT INSERTED.subscription_id
-            VALUES (@UserId, @Name, @Amount, @BillingCycle, @DueDate, @Status);";
+            VALUES (@UserId, @Name, @Amount, @BillingCycle, @DueDate, @Status);
+            SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
         await using var cmd = new SqlCommand(query, connection);
         cmd.Parameters.AddWithValue("@UserId", subscription.UserId);

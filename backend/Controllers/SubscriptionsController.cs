@@ -38,10 +38,18 @@ public class SubscriptionsController : ControllerBase
         if (string.IsNullOrWhiteSpace(subscription.Status))
             subscription.Status = "Active";
 
-        int subscriptionId = await _subscriptionManager.AddSubscriptionAsync(subscription);
-        int billId = await _billManager.CreateBillForSubscriptionAsync(subscription);
+        try
+        {
+            int subscriptionId = await _subscriptionManager.AddSubscriptionAsync(subscription);
+            int billId = await _billManager.CreateBillForSubscriptionAsync(subscription);
 
-        return Ok(new { ok = true, subscriptionId, billId, subscription });
+            return Ok(new { ok = true, subscriptionId, billId, subscription });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[SUBSCRIPTIONS][CREATE ERROR] {ex.Message}");
+            return StatusCode(500, new { ok = false, error = ex.Message });
+        }
     }
 
     [HttpPut("{subscriptionId}")]
@@ -54,6 +62,11 @@ public class SubscriptionsController : ControllerBase
         bool updated = await _subscriptionManager.UpdateSubscriptionAsync(subscription);
         if (!updated)
             return NotFound(new { ok = false, error = "Subscription not found." });
+
+        await _billManager.UpdateUnpaidBillForSubscriptionAsync(
+            subscriptionId,
+            subscription.Amount,
+            subscription.DueDate);
 
         return Ok(new { ok = true, subscription });
     }

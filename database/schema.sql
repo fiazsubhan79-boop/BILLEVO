@@ -76,6 +76,19 @@ USE Billevo;
 SELECT TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE = 'BASE TABLE';
+select * from Reminders;
 
+
+select * from Subscriptions;
 --1
 select * from Users;
+delete from Users
+where user_id = 1;
+--2
+select * from OTP;
+
+UPDATE Users
+SET name = 'Subhan'
+WHERE user_id = 2;
+
+select * from Reminders;

@@ -10,12 +10,6 @@ public class BillsController : ControllerBase
 {
     private readonly BillManager _billManager;
 
-    // Default constructor: creates its own BillManager object
-    public BillsController()
-    {
-        _billManager = new BillManager();
-    }
-
     // Parameterized constructor: receives BillManager from ASP.NET Dependency Injection
     public BillsController(BillManager billManager)
     {

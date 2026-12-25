@@ -46,6 +46,40 @@ public class Reminder
         await cmd.ExecuteNonQueryAsync();
     }
 
+    public async Task UpdateRemindersForBillAsync(int billId, DateTime newDueDate)
+    {
+        await using var connection = DbConnection.CreateConnection();
+        await connection.OpenAsync();
+
+        DateTime twoDaysBefore = newDueDate.Date.AddDays(-2);
+        DateTime dueDateOnly = newDueDate.Date;
+
+        const string updateQuery = @"
+            UPDATE Reminders
+            SET reminder_date = CASE
+                    WHEN type = '2 days before' THEN @TwoDaysBeforeDate
+                    WHEN type = 'due date'      THEN @DueDate
+                    ELSE reminder_date
+                END,
+                is_sent = 0
+            WHERE bill_id = @BillId
+              AND type IN ('2 days before', 'due date');";
+
+        int updatedRows;
+        await using (var updateCmd = new SqlCommand(updateQuery, connection))
+        {
+            updateCmd.Parameters.AddWithValue("@BillId", billId);
+            updateCmd.Parameters.AddWithValue("@TwoDaysBeforeDate", twoDaysBefore);
+            updateCmd.Parameters.AddWithValue("@DueDate", dueDateOnly);
+            updatedRows = await updateCmd.ExecuteNonQueryAsync();
+        }
+
+        if (updatedRows == 0)
+        {
+            await ScheduleRemindersForBillAsync(billId, newDueDate);
+        }
+    }
+
     public async Task<List<Reminder>> GetRemindersByBillAsync(int billId)
     {
         var reminders = new List<Reminder>();
@@ -80,23 +114,32 @@ public class Reminder
 
     public async Task<int> SendDueRemindersAsync()
     {
-        var pending = new List<(int ReminderId, string Email, string UserName, decimal Amount, DateTime DueDate, string Type)>();
+        var pending = new List<(int ReminderId, string Email, string UserName, decimal Amount, DateTime DueDate, string Type, string SubName, string BillingCycle, string Status)>();
 
         await using var connection = DbConnection.CreateConnection();
         await connection.OpenAsync();
 
         const string selectQuery = @"
-            SELECT r.reminder_id, u.email, u.name, b.amount, b.due_date, r.type
+            SELECT
+                r.reminder_id,
+                u.email,
+                u.name,
+                b.amount,
+                b.due_date,
+                r.type,
+                ISNULL(s.name, 'Subscription / Bill') AS sub_name,
+                ISNULL(s.billing_cycle, 'One-time') AS billing_cycle,
+                b.status
             FROM Reminders r
             INNER JOIN Bills b ON r.bill_id = b.bill_id
             INNER JOIN Users u ON b.user_id = u.user_id
+            LEFT JOIN Subscriptions s ON b.subscription_id = s.subscription_id
             WHERE r.is_sent = 0
               AND b.status <> 'Paid'
-              AND r.reminder_date <= @Now;";
+              AND CAST(r.reminder_date AS DATE) = CAST(GETDATE() AS DATE);";
 
         await using (var selectCmd = new SqlCommand(selectQuery, connection))
         {
-            selectCmd.Parameters.AddWithValue("@Now", DateTime.Now);
             await using var reader = await selectCmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
             {
@@ -106,7 +149,10 @@ public class Reminder
                     reader.GetString(2),
                     reader.GetDecimal(3),
                     reader.GetDateTime(4),
-                    reader.GetString(5)
+                    reader.GetString(5),
+                    reader.GetString(6),
+                    reader.GetString(7),
+                    reader.GetString(8)
                 ));
             }
         }
@@ -114,8 +160,18 @@ public class Reminder
         int sentCount = 0;
         foreach (var item in pending)
         {
-            string subject = $"BILLEVO Bill Reminder ({item.Type})";
-            string body = $"Hello {item.UserName},\n\nThis is a reminder ({item.Type}) for your unpaid bill of {item.Amount:C} due on {item.DueDate:yyyy-MM-dd}.\n\nPlease mark it as paid in BILLEVO once completed.";
+            string subject = $"BILLEVO Reminder: {item.SubName} ({item.Type})";
+            string body =
+                $"Hi {item.UserName},\n\n" +
+                $"This is a reminder ({item.Type}) for your upcoming bill.\n\n" +
+                $"Subscription Details:\n" +
+                $"- Service: {item.SubName}\n" +
+                $"- Billing Cycle: {item.BillingCycle}\n" +
+                $"- Amount: Rs. {item.Amount:N2}\n" +
+                $"- Due Date: {item.DueDate:dd MMM yyyy} ({item.DueDate:yyyy-MM-dd})\n" +
+                $"- Status: {item.Status}\n\n" +
+                $"Please mark it as paid in BILLEVO once completed.\n\n" +
+                $"— BILLEVO";
 
             await MailSender.SendEmailAsync(item.Email, subject, body);
 

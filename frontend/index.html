@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261225_itmonks2">
   <link rel="stylesheet" href="css/animations.css">
 </head>
 <body>
@@ -452,6 +452,36 @@
           </div>
         </div>
 
+        <!-- ABOUT US SECTION -->
+        <div class="home-info-section" id="home-about-section">
+          <span class="section-eyebrow">ABOUT US</span>
+          <h2 class="welcome-section-heading">Built to make bill tracking effortless</h2>
+          <p class="welcome-section-sub">
+            Billevo is a simple, privacy-friendly personal finance companion designed to help you organize recurring subscriptions, monitor monthly budgets, and stay ahead of every due date without the clutter.
+          </p>
+
+          <div class="features-grid" style="margin-top: 24px;">
+            <div class="glass-card panel-card">
+              <h3>Our Mission</h3>
+              <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin-top: 8px;">
+                To eliminate missed payments and surprise renewals by giving you one clear place to track every subscription, bill, and monthly spending goal.
+              </p>
+            </div>
+            <div class="glass-card panel-card">
+              <h3>Simple &amp; Transparent</h3>
+              <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin-top: 8px;">
+                No bank credentials or hidden charges. Add your services manually, receive timely email reminders 2 days before and on the due date, and mark bills as paid with one click.
+              </p>
+            </div>
+            <div class="glass-card panel-card">
+              <h3>Smart Insights</h3>
+              <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; margin-top: 8px;">
+                Stay in control of your budget with real-time spending breakdowns, budget alerts before you overspend, and clean monthly reports ready to export anytime.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <!-- CONTACT US SECTION -->
         <div class="home-info-section" id="home-contact-section">
           <span class="section-eyebrow">CONTACT US</span>
@@ -852,7 +882,7 @@
         </div>
 
         <div class="form-field">
-          <label for="sub-due-date" class="field-label">DUE DATE (DEFAULT REMINDER: 12:00 PM)</label>
+          <label for="sub-due-date" class="field-label">DUE DATE</label>
           <input type="date" id="sub-due-date" class="field-input" required>
         </div>
 
@@ -926,12 +956,28 @@
     </div>
   </div>
 
+  <!-- =====================================================================
+       MODAL: NOT ENOUGH BUDGET ALERT (CENTERED)
+       ===================================================================== -->
+  <div id="budget-alert-overlay" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="budget-alert-title" style="z-index: 120;">
+    <div class="modal-card glass-card" style="max-width: 400px; text-align: center; padding: 28px 24px;">
+      <div style="width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; background: rgba(255, 77, 109, 0.14); border: 1px solid rgba(255, 77, 109, 0.45); display: flex; align-items: center; justify-content: center; color: var(--accent-red); font-size: 1.5rem; font-weight: 800;">!</div>
+      <h2 class="modal-title" id="budget-alert-title" style="margin-bottom: 10px;">Not Enough Budget</h2>
+      <p id="budget-alert-message" style="color: var(--text-secondary); font-size: 0.94rem; line-height: 1.55; margin-bottom: 20px;">
+        Your monthly budget is not enough to add this subscription.
+      </p>
+      <div style="display: flex; justify-content: center;">
+        <button type="button" class="btn btn-mint" id="budget-alert-ok" style="min-width: 120px;">OK</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Scripts -->
-  <script src="js/models.js?v=20261221_5"></script>
-  <script src="js/charts.js?v=20261221_5"></script>
-  <script src="js/app.js?v=20261221_5"></script>
+  <script src="js/models.js?v=20261225_6"></script>
+  <script src="js/charts.js?v=20261225_6"></script>
+  <script src="js/app.js?v=20261225_6"></script>
 </body>
 </html>

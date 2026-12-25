@@ -24,6 +24,11 @@ builder.Services.AddSingleton<DatabaseConnection>();
 builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddSingleton<EmailVerification>();
 builder.Services.AddSingleton<Authentication>();
+builder.Services.AddSingleton<Reminder>();
+builder.Services.AddSingleton<SubscriptionManager>();
+builder.Services.AddSingleton<BillManager>();
+builder.Services.AddSingleton<ExpenseManager>();
+builder.Services.AddSingleton<ReportManager>();
 builder.Services.AddHostedService<ReminderBackgroundService>();
 
 var app = builder.Build();

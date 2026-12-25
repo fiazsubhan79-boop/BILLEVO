@@ -10,12 +10,6 @@ public class ReportsController : ControllerBase
 {
     private readonly ReportManager _reportManager;
 
-    // Default constructor: creates its own ReportManager object
-    public ReportsController()
-    {
-        _reportManager = new ReportManager();
-    }
-
     // Parameterized constructor: receives ReportManager from ASP.NET Dependency Injection
     public ReportsController(ReportManager reportManager)
     {

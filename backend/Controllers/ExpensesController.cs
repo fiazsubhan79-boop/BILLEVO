@@ -9,12 +9,6 @@ public class ExpensesController : ControllerBase
 {
     private readonly ExpenseManager _expenseManager;
 
-    // Default constructor: creates its own ExpenseManager
-    public ExpensesController()
-    {
-        _expenseManager = new ExpenseManager();
-    }
-
     // Parameterized constructor: receives ExpenseManager from ASP.NET
     public ExpensesController(ExpenseManager expenseManager)
     {

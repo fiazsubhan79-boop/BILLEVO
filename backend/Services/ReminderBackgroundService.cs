@@ -11,7 +11,7 @@ public class ReminderBackgroundService : BackgroundService
 {
     private readonly TwoDayReminder _twoDayReminder;
     private readonly DueDayReminder _dueDayReminder;
-    private readonly TimeSpan _interval = TimeSpan.FromHours(1);
+    private readonly TimeSpan _interval = TimeSpan.FromMinutes(1);
 
     public ReminderBackgroundService(DatabaseConnection dbConnection, EmailSender emailSender)
     {
@@ -22,7 +22,7 @@ public class ReminderBackgroundService : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // Wait briefly so the API server finishes starting up cleanly
-        await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
+        await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
 
         while (!stoppingToken.IsCancellationRequested)
         {

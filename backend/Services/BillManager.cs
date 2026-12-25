@@ -30,8 +30,8 @@ public class BillManager
 
         const string query = @"
             INSERT INTO Bills (user_id, subscription_id, amount, due_date, status)
-            OUTPUT INSERTED.bill_id
-            VALUES (@UserId, @SubscriptionId, @Amount, @DueDate, @Status);";
+            VALUES (@UserId, @SubscriptionId, @Amount, @DueDate, @Status);
+            SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
         await using var cmd = new SqlCommand(query, connection);
         cmd.Parameters.AddWithValue("@UserId", bill.UserId);
@@ -105,8 +105,11 @@ public class BillManager
         await using var connection = DbConnection.CreateConnection();
         await connection.OpenAsync();
 
-        const string selectQuery = "SELECT amount, status FROM Bills WHERE bill_id = @BillId;";
+        const string selectQuery = "SELECT user_id, subscription_id, amount, due_date, status FROM Bills WHERE bill_id = @BillId;";
+        int userId;
+        int? subscriptionId;
         decimal amount;
+        DateTime dueDate;
         string status;
 
         await using (var selectCmd = new SqlCommand(selectQuery, connection))
@@ -118,8 +121,11 @@ public class BillManager
                 return null;
             }
 
-            amount = reader.GetDecimal(0);
-            status = reader.GetString(1);
+            userId = reader.GetInt32(0);
+            subscriptionId = reader.IsDBNull(1) ? null : reader.GetInt32(1);
+            amount = reader.GetDecimal(2);
+            dueDate = reader.GetDateTime(3);
+            status = reader.GetString(4);
         }
 
         if (status.Equals("Paid", StringComparison.OrdinalIgnoreCase))
@@ -134,11 +140,19 @@ public class BillManager
             await updateCmd.ExecuteNonQueryAsync();
         }
 
+        // Mark any pending reminders for this paid bill as sent so no emails go out for it
+        const string clearRemindersQuery = "UPDATE Reminders SET is_sent = 1 WHERE bill_id = @BillId AND is_sent = 0;";
+        await using (var clearCmd = new SqlCommand(clearRemindersQuery, connection))
+        {
+            clearCmd.Parameters.AddWithValue("@BillId", billId);
+            await clearCmd.ExecuteNonQueryAsync();
+        }
+
         DateTime paymentDate = DateTime.Now;
         const string insertPaymentQuery = @"
             INSERT INTO Payments (bill_id, payment_date, amount)
-            OUTPUT INSERTED.payment_id
-            VALUES (@BillId, @PaymentDate, @Amount);";
+            VALUES (@BillId, @PaymentDate, @Amount);
+            SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
         int paymentId;
         await using (var paymentCmd = new SqlCommand(insertPaymentQuery, connection))
@@ -149,6 +163,12 @@ public class BillManager
             paymentId = Convert.ToInt32(await paymentCmd.ExecuteScalarAsync());
         }
 
+        // Automatically generate the next recurring bill if this bill is linked to a subscription
+        if (subscriptionId.HasValue)
+        {
+            await GenerateNextRecurringBillAsync(connection, userId, subscriptionId.Value, amount, dueDate);
+        }
+
         return new Payment
         {
             PaymentId = paymentId,
@@ -156,6 +176,121 @@ public class BillManager
             PaymentDate = paymentDate,
             Amount = amount
         };
+    }
+
+    private async Task GenerateNextRecurringBillAsync(
+        SqlConnection connection,
+        int userId,
+        int subscriptionId,
+        decimal fallbackAmount,
+        DateTime currentDueDate)
+    {
+        const string subQuery = "SELECT amount, billing_cycle FROM Subscriptions WHERE subscription_id = @SubId;";
+        decimal subAmount = fallbackAmount;
+        string cycle = string.Empty;
+
+        await using (var subCmd = new SqlCommand(subQuery, connection))
+        {
+            subCmd.Parameters.AddWithValue("@SubId", subscriptionId);
+            await using var reader = await subCmd.ExecuteReaderAsync();
+            if (!await reader.ReadAsync())
+            {
+                return;
+            }
+            subAmount = reader.GetDecimal(0);
+            cycle = reader.GetString(1);
+        }
+
+        DateTime nextDueDate = cycle.Trim().ToLowerInvariant() switch
+        {
+            "monthly" => currentDueDate.Date.AddMonths(1),
+            "yearly" => currentDueDate.Date.AddYears(1),
+            "weekly" => currentDueDate.Date.AddDays(7),
+            _ => DateTime.MinValue
+        };
+
+        if (nextDueDate == DateTime.MinValue)
+        {
+            return;
+        }
+
+        // Avoid duplicate next bills if one already exists for the same subscription and due date
+        const string existsQuery = @"
+            SELECT COUNT(1)
+            FROM Bills
+            WHERE subscription_id = @SubId
+              AND due_date = @NextDueDate;";
+        await using (var existsCmd = new SqlCommand(existsQuery, connection))
+        {
+            existsCmd.Parameters.AddWithValue("@SubId", subscriptionId);
+            existsCmd.Parameters.AddWithValue("@NextDueDate", nextDueDate);
+            if (Convert.ToInt32(await existsCmd.ExecuteScalarAsync()) > 0)
+            {
+                return;
+            }
+        }
+
+        // Advance subscription due_date so trg_SetSubscriptionStatus updates its status
+        const string updateSubQuery = "UPDATE Subscriptions SET due_date = @NextDueDate WHERE subscription_id = @SubId;";
+        await using (var updateSubCmd = new SqlCommand(updateSubQuery, connection))
+        {
+            updateSubCmd.Parameters.AddWithValue("@NextDueDate", nextDueDate);
+            updateSubCmd.Parameters.AddWithValue("@SubId", subscriptionId);
+            await updateSubCmd.ExecuteNonQueryAsync();
+        }
+
+        await CreateBillAsync(new Bill
+        {
+            UserId = userId,
+            SubscriptionId = subscriptionId,
+            Amount = subAmount,
+            DueDate = nextDueDate,
+            Status = "Unpaid"
+        });
+    }
+
+    public async Task<bool> UpdateUnpaidBillForSubscriptionAsync(int subscriptionId, decimal amount, DateTime newDueDate)
+    {
+        await using var connection = DbConnection.CreateConnection();
+        await connection.OpenAsync();
+
+        const string findQuery = @"
+            SELECT TOP 1 bill_id
+            FROM Bills
+            WHERE subscription_id = @SubId
+              AND status <> 'Paid'
+            ORDER BY due_date ASC;";
+
+        object? result;
+        await using (var findCmd = new SqlCommand(findQuery, connection))
+        {
+            findCmd.Parameters.AddWithValue("@SubId", subscriptionId);
+            result = await findCmd.ExecuteScalarAsync();
+        }
+
+        if (result == null || result == DBNull.Value)
+        {
+            return false;
+        }
+
+        int billId = Convert.ToInt32(result);
+
+        const string updateQuery = @"
+            UPDATE Bills
+            SET amount = @Amount,
+                due_date = @DueDate
+            WHERE bill_id = @BillId;";
+
+        await using (var updateCmd = new SqlCommand(updateQuery, connection))
+        {
+            updateCmd.Parameters.AddWithValue("@Amount", amount);
+            updateCmd.Parameters.AddWithValue("@DueDate", newDueDate.Date);
+            updateCmd.Parameters.AddWithValue("@BillId", billId);
+            await updateCmd.ExecuteNonQueryAsync();
+        }
+
+        await ReminderService.UpdateRemindersForBillAsync(billId, newDueDate);
+        return true;
     }
 
     public async Task<Payment?> GetPaymentByBillIdAsync(int billId)

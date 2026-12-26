@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Billevo.Backend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e933d34a181b23b5d3ee5130a86c177e669c4a25")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dcf64e62f438a06e504d015d80d28aadd33d5f56")]
 [assembly: System.Reflection.AssemblyProductAttribute("Billevo.Backend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Billevo.Backend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

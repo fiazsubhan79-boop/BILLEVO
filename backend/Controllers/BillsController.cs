@@ -2,22 +2,20 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 
-// [ApiController] = enables automatic JSON & validation; [Route] = base URL is /api/bills
-// ControllerBase = built-in ASP.NET class that gives us Ok(), BadRequest(), NotFound(), etc.
+// Inheritance: ControllerBase
 [ApiController]
 [Route("api/bills")]
 public class BillsController : ControllerBase
 {
     private readonly BillManager _billManager;
 
-    // Parameterized constructor: receives BillManager from ASP.NET Dependency Injection
+    // Dependency Injection (Composition)
     public BillsController(BillManager billManager)
     {
         _billManager = billManager;
     }
 
-    // [HttpGet] = handles GET /api/bills/user/5
-    // async/await = waits for database without freezing the server
+    // Function: get all bills for a user
     [HttpGet("user/{userId}")]
     public async Task<IActionResult> GetBillsByUser(int userId)
     {
@@ -28,7 +26,7 @@ public class BillsController : ControllerBase
         return Ok(new { ok = true, bills });
     }
 
-    // [HttpGet] = handles GET /api/bills/user/5/unpaid
+    // Function: get unpaid bills for a user
     [HttpGet("user/{userId}/unpaid")]
     public async Task<IActionResult> GetUnpaidBillsByUser(int userId)
     {
@@ -39,8 +37,7 @@ public class BillsController : ControllerBase
         return Ok(new { ok = true, bills });
     }
 
-    // [HttpPost] = handles POST /api/bills
-    // [FromBody] = reads the Bill object from the request's JSON body
+    // Function: create a new bill
     [HttpPost]
     public async Task<IActionResult> CreateBill([FromBody] Bill bill)
     {
@@ -54,7 +51,7 @@ public class BillsController : ControllerBase
         return Ok(new { ok = true, billId, bill });
     }
 
-    // [HttpPost] = handles POST /api/bills/10/pay to mark a bill as Paid
+    // Function: mark a bill as paid
     [HttpPost("{billId}/pay")]
     public async Task<IActionResult> MarkBillAsPaid(int billId)
     {

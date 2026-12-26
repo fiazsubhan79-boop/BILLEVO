@@ -3,23 +3,22 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 
-// Inheritance: DueDayReminder inherits DbConnection, MailSender, and properties from Reminder
+// Inheritance: Reminder
 public class DueDayReminder : Reminder
 {
-    // Default constructor: : base() calls Reminder's constructor, then sets Type to "due date"
+    // Polymorphism: constructor overloading
     public DueDayReminder() : base()
     {
         Type = "due date";
     }
 
-    // Parameterized constructor: passes shared DB connection and email sender to parent Reminder
     public DueDayReminder(DatabaseConnection dbConnection, EmailSender mailSender)
         : base(dbConnection, mailSender)
     {
         Type = "due date";
     }
 
-    // async/await = runs database & email work without blocking; returns count of emails sent
+    // Function: send due-day reminder emails
     public async Task<int> SendDueDayAlertsAsync()
     {
         var reminderIds = new List<int>();
@@ -31,11 +30,9 @@ public class DueDayReminder : Reminder
         var billingCycles = new List<string>();
         var statuses = new List<string>();
 
-        // await using = automatically closes the SQL connection when this method finishes
         await using var connection = DbConnection.CreateConnection();
         await connection.OpenAsync();
 
-        // Step 1: Get all unpaid bills whose due-date reminder is today and not sent yet
         string selectQuery = @"
             SELECT
                 r.reminder_id,
@@ -71,7 +68,6 @@ public class DueDayReminder : Reminder
             }
         }
 
-        // Step 2: Send an email for each reminder and mark it as sent (is_sent = 1)
         for (int i = 0; i < reminderIds.Count; i++)
         {
             string subject = $"BILLEVO Reminder: {subNames[i]} is due today!";

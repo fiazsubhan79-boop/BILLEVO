@@ -2,20 +2,20 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 
-// Handles expense and budget APIs (/api/expenses)
+// Inheritance: ControllerBase
 [ApiController]
 [Route("api/expenses")]
 public class ExpensesController : ControllerBase
 {
     private readonly ExpenseManager _expenseManager;
 
-    // Parameterized constructor: receives ExpenseManager from ASP.NET
+    // Dependency Injection (Composition)
     public ExpensesController(ExpenseManager expenseManager)
     {
         _expenseManager = expenseManager;
     }
 
-    // GET /api/expenses/summary/5 -> returns current month's expenses and budget
+    // Function: get monthly expense and budget summary
     [HttpGet("summary/{userId}")]
     public async Task<IActionResult> GetMonthlySummary(int userId)
     {
@@ -46,7 +46,7 @@ public class ExpensesController : ControllerBase
         });
     }
 
-    // POST /api/expenses/budget -> sets or updates the user's monthly budget
+    // Function: set or update monthly budget
     [HttpPost("budget")]
     public async Task<IActionResult> SetMonthlyBudget([FromBody] Budget budget)
     {

@@ -3,26 +3,24 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 
-// Inheritance: TwoDayReminder inherits DbConnection, MailSender, and properties from Reminder
+// Inheritance: Reminder
 public class TwoDayReminder : Reminder
 {
-    // Default constructor: : base() calls Reminder's constructor, then sets Type to "2 days before"
+    // Polymorphism: constructor overloading
     public TwoDayReminder() : base()
     {
         Type = "2 days before";
     }
 
-    // Parameterized constructor: passes shared DB connection and email sender to parent Reminder
     public TwoDayReminder(DatabaseConnection dbConnection, EmailSender mailSender)
         : base(dbConnection, mailSender)
     {
         Type = "2 days before";
     }
 
-    // async/await = runs database and email work without freezing the server; returns emails sent
+    // Function: send 2-day-before reminder emails
     public async Task<int> SendTwoDayAlertsAsync()
     {
-        // Lists to store details of all pending 2-day reminders fetched from SQL Server
         var reminderIds = new List<int>();
         var emails = new List<string>();
         var names = new List<string>();
@@ -32,11 +30,9 @@ public class TwoDayReminder : Reminder
         var billingCycles = new List<string>();
         var statuses = new List<string>();
 
-        // await using = automatically closes the SQL connection when this method finishes
         await using var connection = DbConnection.CreateConnection();
         await connection.OpenAsync();
 
-        // Step 1: Find all unpaid bills whose '2 days before' reminder is due today and not sent yet
         string selectQuery = @"
             SELECT
                 r.reminder_id,
@@ -56,7 +52,6 @@ public class TwoDayReminder : Reminder
               AND b.status <> 'Paid'
               AND CAST(r.reminder_date AS DATE) = CAST(GETDATE() AS DATE);";
 
-        // Read all matching rows into our lists before closing the SqlDataReader
         await using (var cmd = new SqlCommand(selectQuery, connection))
         await using (var reader = await cmd.ExecuteReaderAsync())
         {
@@ -73,7 +68,6 @@ public class TwoDayReminder : Reminder
             }
         }
 
-        // Step 2: Send a 2-day advance email for each reminder and mark it as sent (is_sent = 1)
         for (int i = 0; i < reminderIds.Count; i++)
         {
             string subject = $"BILLEVO Reminder: {subNames[i]} is due in 2 days!";
@@ -89,17 +83,14 @@ public class TwoDayReminder : Reminder
                 $"Please pay it on time and mark it as paid in BILLEVO once completed.\n\n" +
                 $"— BILLEVO";
 
-            // Send email using the inherited MailSender property
             await MailSender.SendEmailAsync(emails[i], subject, body);
 
-            // Update the database so the same reminder is not sent again
             string updateQuery = "UPDATE Reminders SET is_sent = 1 WHERE reminder_id = @Id;";
             await using var updateCmd = new SqlCommand(updateQuery, connection);
             updateCmd.Parameters.AddWithValue("@Id", reminderIds[i]);
             await updateCmd.ExecuteNonQueryAsync();
         }
 
-        // Return total number of 2-day reminder emails sent
         return reminderIds.Count;
     }
 }

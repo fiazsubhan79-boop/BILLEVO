@@ -36,11 +36,14 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[OTP][SEND ERROR] {ex.Message}");
+            string detail = ex.InnerException != null && !ex.Message.Contains(ex.InnerException.Message, StringComparison.Ordinal)
+                ? $"{ex.Message} ({ex.InnerException.Message})"
+                : ex.Message;
+            Console.WriteLine($"[OTP][SEND ERROR] {detail}");
             return StatusCode(500, new
             {
                 ok = false,
-                error = $"Failed to send OTP email via Gmail SMTP: {ex.Message}"
+                error = $"Failed to send OTP email via Gmail SMTP: {detail}"
             });
         }
     }

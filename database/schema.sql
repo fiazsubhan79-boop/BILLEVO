@@ -70,3 +70,6 @@ CREATE TABLE Reminders (
     CONSTRAINT FK_Reminders_Bills FOREIGN KEY (bill_id)
         REFERENCES Bills(bill_id) ON DELETE CASCADE
 );
+
+select * from Users;
+select * from Subscriptions;

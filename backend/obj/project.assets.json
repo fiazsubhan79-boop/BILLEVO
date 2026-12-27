@@ -926,11 +926,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Windows\\Desktop\\PROJECT\\billevo\\backend\\Billevo.Backend.csproj",
+      "projectUniqueName": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\Billevo.Backend.csproj",
       "projectName": "Billevo.Backend",
-      "projectPath": "C:\\Users\\Windows\\Desktop\\PROJECT\\billevo\\backend\\Billevo.Backend.csproj",
+      "projectPath": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\Billevo.Backend.csproj",
       "packagesPath": "C:\\Users\\Windows\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Windows\\Desktop\\PROJECT\\billevo\\backend\\obj\\",
+      "outputPath": "C:\\Users\\Windows\\Desktop\\PROJECT\\BILLEVO\\backend\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Windows\\AppData\\Roaming\\NuGet\\NuGet.Config"

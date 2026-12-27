@@ -420,6 +420,25 @@ html[data-theme="light"] .btn-outline {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
 }
 
+select.field-input {
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+select.field-input option {
+  background-color: #12131A;
+  color: #FAFAFA;
+}
+
+html[data-theme="light"] select.field-input {
+  color-scheme: light;
+}
+
+html[data-theme="light"] select.field-input option {
+  background-color: #FFFFFF;
+  color: #111827;
+}
+
 .form-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
